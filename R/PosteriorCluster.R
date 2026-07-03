@@ -9,7 +9,7 @@
 #'
 #' Cells that co-cluster with probability near 1 across all draws are robustly
 #' similar in environmental space. Cells near boundaries that shift across draws
-#' — where the model is uncertain which variables matter most — will have
+#' - where the model is uncertain which variables matter most - will have
 #' intermediate co-occurrence probability. This boundary-instability surface is
 #' returned separately as `StabilityRaster` and is directly meaningful for
 #' targeting collection effort.
@@ -21,7 +21,7 @@
 #' @param pred_mat Data frame or matrix (`$PredictMatrix` from [bayesianSDM()]).
 #' @param training_data `sf` object (`$TrainData` from [bayesianSDM()]).
 #' @param n_draws Integer. Number of posterior beta draws to cluster over.
-#'   Defaults to `100`. Values between 50–200 give stable co-occurrence
+#'   Defaults to `100`. Values between 50-200 give stable co-occurrence
 #'   matrices for typical SDM datasets (< 2000 obs, < 20 vars).
 #' @param n Integer. Per-draw segmentation ceiling, and the upper bound for the
 #'   automatic consensus-K search. Draws are cut finely at `n`; the final number
@@ -54,7 +54,7 @@
 #' \describe{
 #'   \item{`Geometry`}{`sf` polygon layer of consensus clusters (compatible
 #'     with [EnvironmentalBasedSample()] `$Geometry` output).}
-#'   \item{`CoOccurrenceMatrix`}{Numeric matrix (n_pts × n_pts). Each tupple
+#'   \item{`CoOccurrenceMatrix`}{Numeric matrix (n_pts x n_pts). Each tupple
 #'     is the proportion of draws in which points i and j were assigned to the
 #'     same cluster.}
 #'   \item{`StabilityRaster`}{`SpatRaster` of per-cell cluster-assignment
@@ -73,7 +73,7 @@
 #'     `rank1_cluster`, `rank1_pct`, `rank2_cluster`, `rank2_pct`,
 #'     `rank3_cluster`, `rank3_pct`, `uncertainty` (= 100 - rank1_pct).
 #'     Tabular summary of cluster assignment frequencies at sample points.}
-#'   \item{`DrawClusterings`}{Integer matrix (n_pts × n_draws) of per-draw
+#'   \item{`DrawClusterings`}{Integer matrix (n_pts x n_draws) of per-draw
 #'     cluster assignments. Retained for diagnostics.}
 #'   \item{`SamplePoints`}{`sf` object of the fixed sample points used.}
 #'   \item{`KNN_Cluster`}{Trained KNN model for rank1 cluster assignment. Can
@@ -136,12 +136,12 @@ PosteriorCluster <- function(
     message(sprintf("Drawing %d posterior beta samples ...", n_draws))
     beta_draws <- extract_beta_draws(model, env_vars, n_draws)
   }
-  # beta_draws: n_draws × length(env_vars), named columns
+  # beta_draws: n_draws x length(env_vars), named columns
 
   # -- 3. Posterior mean betas (fixed across draws) -----------------------------
   # `predictors` has already been processed by RescaleRasters_bayes upstream,
   # so pt_env values are on the scale: ((raw - mu) / sd) * |mean_beta|.
-  # We do NOT recompute var_mu/var_sd from pred_mat here — doing so and passing
+  # We do NOT recompute var_mu/var_sd from pred_mat here - doing so and passing
   # them to rescale_points_by_betas would triple-transform the data.
   # Instead, per-draw reweighting is applied as a beta ratio in the draw loop.
   mean_betas <- colMeans(beta_draws)
@@ -242,7 +242,7 @@ PosteriorCluster <- function(
       pt_scaled[[v]] <- pt_env[[v]] * (abs(betas_d[v]) / abs(mean_betas[v]))
     }
 
-    # Append (already-weighted) coordinates — same across draws
+    # Append (already-weighted) coordinates - same across draws
     pt_full <- cbind(
       pt_scaled,
       pt_env_coords[, c("coord_x_w", "coord_y_w"), drop = FALSE]
@@ -266,7 +266,7 @@ PosteriorCluster <- function(
   # Distances are sqrt(1 - co_mat): co_mat is PSD with unit diagonal, so this is
   # the metric whose squared form is exactly (1 - co_mat). That lets the CH /
   # Hartigan sweep read sums of squares straight off the co-association in closed
-  # form — no ordination, no truncated embedding, no information lost projecting.
+  # form - no ordination, no truncated embedding, no information lost projecting.
   message("Deriving consensus clustering ...")
   diss_mat <- stats::as.dist(sqrt(1 - co_mat))
   hc       <- stats::hclust(diss_mat, method = "average")
@@ -288,7 +288,7 @@ PosteriorCluster <- function(
   )
 
   # -- 8b. Re-cut per-draw partitions at the consensus k ------------------------
-  # co_mat was accumulated from the fine (k = n) per-draw cuts — finer base
+  # co_mat was accumulated from the fine (k = n) per-draw cuts - finer base
   # partitions give cleaner pairwise evidence, which is the whole point of
   # evidence accumulation. But the downstream rank2/rank3 + label_lookup path
   # assumes per-draw labels share the consensus label cardinality, so re-cut the
@@ -418,7 +418,7 @@ PosteriorCluster <- function(
 
     SamplePoints = sample_pts_sf,
 
-    # KNN_pixel_assign_models — all trained on geographically-ordered labels
+    # KNN_pixel_assign_models - all trained on geographically-ordered labels
     KNNModels = list(
       KNN_Cluster   = rast_list_geo$knn_cluster,
       KNN_Rank2     = rast_list_geo$knn_rank2,
@@ -441,7 +441,7 @@ PosteriorCluster <- function(
     ),
 
     # raw cutree ID -> geographic ID lookup (from reassign_cluster_ids).
-    # Exposed for inspection/debugging — KNNModels are already trained on
+    # Exposed for inspection/debugging - KNNModels are already trained on
     # geo-ordered labels so this does not need to be applied downstream.
     LabelLookup = label_lookup
   )
@@ -488,11 +488,11 @@ train_regression_knn <- function(X, y) {
 #' posterior draws, then extracts the 3 most frequent assignments and their
 #' percentages.
 #'
-#' @param draw_clusterings integer matrix n_pts × n_draws
+#' @param draw_clusterings integer matrix n_pts x n_draws
 #' @param n_pts integer
 #' @param n_draws integer
-#' @return List with `labels_matrix` (n_pts × 3, cluster IDs) and
-#'   `pct_matrix` (n_pts × 3, percentages)
+#' @return List with `labels_matrix` (n_pts x 3, cluster IDs) and
+#'   `pct_matrix` (n_pts x 3, percentages)
 #' @keywords internal
 #' @noRd
 compute_top3_clusters <- function(draw_clusterings, n_pts, n_draws) {
@@ -541,7 +541,7 @@ compute_top3_clusters <- function(draw_clusterings, n_pts, n_draws) {
 #' @param model brmsfit
 #' @param env_vars character vector of predictor names (no b_ prefix)
 #' @param n_draws integer
-#' @return matrix n_draws × length(env_vars), colnames = env_vars
+#' @return matrix n_draws x length(env_vars), colnames = env_vars
 #' @keywords internal
 #' @noRd
 extract_beta_draws <- function(model, env_vars, n_draws) {
@@ -641,7 +641,7 @@ add_coord_weights_to_points <- function(
 
 #' Select consensus cluster count: Hartigan (primary) with CH and Gamma alongside
 #'
-#' Hartigan is the returned primary — it carries its own stopping rule (add
+#' Hartigan is the returned primary - it carries its own stopping rule (add
 #' clusters while H(k) > threshold), which is what you want when high K is
 #' welcome but unbounded argmax is not. CH (distance-based pseudo-F, read at a
 #' knee within `ch_tol` of its peak) and Gamma (Baker-Hubert rank concordance)
@@ -653,7 +653,7 @@ add_coord_weights_to_points <- function(
 #' Hartigan use the pairwise-distance identity for sums of squares; Gamma uses a
 #' distance-value bucketing that exploits the discreteness of co-association
 #' (values are multiples of 1/n_draws), so per-k cost is O(P) counting rather
-#' than O(P log P) sorting. P = N(N-1)/2 grows quadratically in N — at a few
+#' than O(P log P) sorting. P = N(N-1)/2 grows quadratically in N - at a few
 #' thousand points the one-time pair vectors (ii/jj/dvec/bk) dominate memory;
 #' budget ~160 MB at N = 4000, ~360 MB at N = 6000.
 #'
@@ -682,7 +682,7 @@ select_consensus_k <- function(hc, sq_dist, k_min = 2L, k_max = 20L,
   dvec <- sq_dist[cbind(ii, jj)]
 
   # Bucket pairs by distance value once. co_mat is discrete (k/n_draws), so G is
-  # small (<= n_draws + 1) however large N is — this is the whole trick.
+  # small (<= n_draws + 1) however large N is - this is the whole trick.
   v          <- sort(unique(dvec))
   G          <- length(v)
   bk         <- match(dvec, v)                  # bucket index per pair, 1:G
@@ -738,10 +738,10 @@ select_consensus_k <- function(hc, sq_dist, k_min = 2L, k_max = 20L,
 #' implementation uses vectorised outer-equality checks per draw, which is
 #' fast enough for n_pts ≤ 1000 and n_draws ≤ 200.
 #'
-#' @param draw_clusterings integer matrix n_pts × n_draws
+#' @param draw_clusterings integer matrix n_pts x n_draws
 #' @param n_pts integer
 #' @param n_draws integer
-#' @return numeric matrix n_pts × n_pts, values in [0, 1]
+#' @return numeric matrix n_pts x n_pts, values in [0, 1]
 #' @keywords internal
 #' @noRd
 build_cooccurrence_matrix <- function(draw_clusterings, n_pts, n_draws) {
@@ -749,7 +749,7 @@ build_cooccurrence_matrix <- function(draw_clusterings, n_pts, n_draws) {
 
   for (d in seq_len(n_draws)) {
     labels <- draw_clusterings[, d]
-    # outer() produces an n_pts × n_pts logical matrix of same-cluster pairs
+    # outer() produces an n_pts x n_pts logical matrix of same-cluster pairs
     same_clust <- outer(labels, labels, FUN = "==")
     same_clust[is.na(same_clust)] <- FALSE
     co_mat <- co_mat + same_clust
@@ -765,7 +765,7 @@ build_cooccurrence_matrix <- function(draw_clusterings, n_pts, n_draws) {
 #' sharing its consensus label. Points near cluster boundaries that were
 #' frequently re-assigned in other draws will score low.
 #'
-#' @param co_mat numeric n_pts × n_pts co-occurrence matrix
+#' @param co_mat numeric n_pts x n_pts co-occurrence matrix
 #' @param consensus_labels integer vector length n_pts
 #' @return numeric vector length n_pts, values in [0, 1]
 #' @keywords internal
@@ -882,11 +882,11 @@ paint_smoothed_class <- function(model, pred_rescale, mask_rast, w = 3) {
 #' @param sample_pts SpatVector of the original fixed sample points
 #' @param consensus_labels Integer vector of consensus cluster IDs (length = nrow(sample_pts))
 #' @param stability_scores Numeric vector of stability scores (length = nrow(sample_pts))
-#' @param top3_labels Integer matrix (n_pts × 3) of top-3 cluster assignments
+#' @param top3_labels Integer matrix (n_pts x 3) of top-3 cluster assignments
 #' @param predictors SpatRaster of raw environmental predictors
 #' @param env_vars Character vector of predictor names
 #' @param mean_betas Named numeric vector of posterior mean betas
-#' @param mds_coords Numeric matrix (n_pts × 2) of MDS coordinates
+#' @param mds_coords Numeric matrix (n_pts x 2) of MDS coordinates
 #' @param tps_models List of Tps models for MDS raster interpolation
 #' @param mask_rast SpatRaster defining spatial domain
 #' @param planar_proj CRS for planar projection
@@ -937,7 +937,7 @@ project_consensus_to_raster <- function(
 
   # -- 1. Extract predictor values at the fixed points ------------------------
   # `predictors` is already RescaleRasters_bayes-scaled: values are on the
-  # scale ((raw - mu) / sd) * |mean_beta|. Use them directly — no further
+  # scale ((raw - mu) / sd) * |mean_beta|. Use them directly - no further
   # standardisation needed.
   pt_env <- terra::extract(predictors[[env_vars]], sample_pts, ID = FALSE)
   pt_rescaled <- as.data.frame(pt_env)
@@ -974,7 +974,7 @@ project_consensus_to_raster <- function(
     all(counts >= min_needed)
   }
 
-  # Rank1 (consensus) clusters — drop classes too small for train/test split.
+  # Rank1 (consensus) clusters - drop classes too small for train/test split.
   min_needed <- ceiling(1 / (1 - 0.8))
   rank1_counts <- table(pt_train$rank1_cluster)
   keep_rank1 <- names(rank1_counts[rank1_counts >= min_needed])
@@ -1073,7 +1073,7 @@ project_consensus_to_raster <- function(
   )
 
   # -- 6. Build prediction raster stack --------------------------------------
-  # predictors is already RescaleRasters_bayes-scaled — use layers directly.
+  # predictors is already RescaleRasters_bayes-scaled - use layers directly.
   pred_rescale <- predictors[[env_vars]]
 
   # Interpolate MDS axes to raster via Tps models fitted at sample points
@@ -1222,7 +1222,7 @@ reassign_cluster_ids <- function(old_rast, new_rast){
   mds_coords
 ) {
   # Rebuild the same feature matrix as project_consensus_to_raster.
-  # predictors is already RescaleRasters_bayes-scaled — extract directly,
+  # predictors is already RescaleRasters_bayes-scaled - extract directly,
   # no re-standardisation needed.
   pt_env      <- terra::extract(predictors[[env_vars]], sample_pts, ID = FALSE)
   pt_rescaled <- as.data.frame(pt_env)
@@ -1249,7 +1249,7 @@ reassign_cluster_ids <- function(old_rast, new_rast){
     all(table(y) >= min_needed)
   }
 
-  # Rank1 — drop classes too small for train/test split
+  # Rank1 - drop classes too small for train/test split
   min_needed <- ceiling(1 / (1 - 0.8))
   rank1_counts <- table(pt_train$rank1_cluster)
   keep_rank1 <- names(rank1_counts[rank1_counts >= min_needed])
@@ -1307,7 +1307,7 @@ reassign_cluster_ids <- function(old_rast, new_rast){
     knn_rank3 <- knn_rank1
   }
 
-  # Stability regression (labels unchanged — stability scores are not IDs)
+  # Stability regression (labels unchanged - stability scores are not IDs)
   knn_stability <- train_regression_knn(
     X = pt_train[, cluster_features, drop = FALSE],
     y = pt_train$stability
@@ -1346,19 +1346,19 @@ reassign_cluster_ids <- function(old_rast, new_rast){
 #' @param sample_pts `SpatVector` of sample points (post complete-case filter).
 #' @param habitat_rast `SpatRaster` used as conductance surface (e.g. the
 #'   occurrence probability layer from [PostProcessSDM()]).
-#' @param coord_wt Numeric. Scales MDS axes to `coord_wt × max(env range)`,
+#' @param coord_wt Numeric. Scales MDS axes to `coord_wt x max(env range)`,
 #'   matching the intent of the old Euclidean coordinate weighting.
 #' @param env_rast `SpatRaster` of environmental predictors (used only to
 #'   determine the target axis range).
 #' @param env_vars Character vector of variable names in `env_rast`.
 #' @return List with:
-#'   \item{`mds_coords`}{Numeric matrix n_pts × 2 of scaled MDS coordinates.}
+#'   \item{`mds_coords`}{Numeric matrix n_pts x 2 of scaled MDS coordinates.}
 #'   \item{`tps_models`}{List `list(axis1, axis2)` of `fields::Tps` models
 #'     mapping geographic coordinates to MDS values.}
 #' @keywords internal
 #' @noRd
 compute_habitat_mds <- function(sample_pts, habitat_rast, coord_wt, env_rast, env_vars) {
-  # Mask conductance to predictor domain — reduces cells processed without
+  # Mask conductance to predictor domain - reduces cells processed without
   # trimming the extent, so future-scenario rasters (same extent) remain compatible
   hab_masked <- terra::mask(habitat_rast, env_rast[[env_vars[1]]])
 
@@ -1367,7 +1367,7 @@ compute_habitat_mds <- function(sample_pts, habitat_rast, coord_wt, env_rast, en
   cost_rast <- terra::app(hab_masked, fun = function(x) 1 - x)
   cost_rast <- terra::clamp(cost_rast, lower = 1e-6, values = FALSE)
 
-  # Pairwise accumulated cost-distances via terra::costDist — one Dijkstra pass
+  # Pairwise accumulated cost-distances via terra::costDist - one Dijkstra pass
   # per source point. Terra-native: no gdistance / raster / sp conversion needed.
   # sample_pts is already a SpatVector (from spatSample as.points = TRUE).
   pts_v        <- sample_pts
@@ -1383,12 +1383,12 @@ compute_habitat_mds <- function(sample_pts, habitat_rast, coord_wt, env_rast, en
   }
   cost_mat <- (cost_mat + t(cost_mat)) / 2  # enforce symmetry
 
-  # Fully disconnected pairs get 10× the maximum finite cost
+  # Fully disconnected pairs get 10x the maximum finite cost
   max_fin <- max(cost_mat[is.finite(cost_mat)], na.rm = TRUE)
   cost_mat[!is.finite(cost_mat)] <- max_fin * 10
 
   # Classical MDS to 2 axes.
-  # Degenerate cost matrices (uniform habitat → all pairwise costs equal) produce
+  # Degenerate cost matrices (uniform habitat -> all pairwise costs equal) produce
   # fewer than 2 positive eigenvalues. cmdscale warns and may return < 2 columns;
   # fall back to a zero matrix so scale_axis returns 0 for both axes (the Tps
   # models then predict 0 everywhere, making the coord features uninformative but
@@ -1398,7 +1398,7 @@ compute_habitat_mds <- function(sample_pts, habitat_rast, coord_wt, env_rast, en
     mds <- matrix(0.0, nrow = n_pts, ncol = 2L)
   }
 
-  # Scale axes to coord_wt × max env range, matching old coord weight convention
+  # Scale axes to coord_wt x max env range, matching old coord weight convention
   ranges     <- terra::global(env_rast[[env_vars]], fun = "range", na.rm = TRUE)
   target     <- max(abs(ranges$max - ranges$min), na.rm = TRUE) * coord_wt
   scale_axis <- function(v) {
@@ -1446,7 +1446,7 @@ compute_habitat_mds <- function(sample_pts, habitat_rast, coord_wt, env_rast, en
 #' @keywords internal
 #' @noRd
 predict_mds_to_raster <- function(tps_models, template_rast, mask_rast) {
-  # Crop to occupied extent before interpolation — skips ocean/unmodeled cells
+  # Crop to occupied extent before interpolation - skips ocean/unmodeled cells
   # (the bulk of compute for restricted-range species). terra::extend restores
   # the original extent with NA fill so output geometry is always consistent.
   mask_trimmed     <- terra::trim(mask_rast)

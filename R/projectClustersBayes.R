@@ -121,7 +121,7 @@ projectClustersBayes <- function(
   env_vars      <- names(mean_betas)    # filtered: vars with >= 1% beta contribution
 
   # Re-derive the full (pre-horseshoe-filter) env var list directly from the
-  # brms model formula — it is the authoritative source regardless of whether
+  # brms model formula - it is the authoritative source regardless of whether
   # ScalingParams$env_vars_all was stored (it may be absent in older objects).
   # env_vars_all is used ONLY for brms SDM prediction and MESS; KNN features
   # stay as env_vars so the feature space matches what the KNNs were trained on.
@@ -379,7 +379,7 @@ project_future_draws <- function(
 
   # Drop variables with negligible beta contribution, mirroring PosteriorCluster.
   # mean_betas_vec is computed from the draw subset (n_future_draws rows), so
-  # column means can shift relative to the full posterior — recheck the threshold.
+  # column means can shift relative to the full posterior - recheck the threshold.
   contrib     <- abs(mean_betas_vec) / sum(abs(mean_betas_vec))
   low_contrib <- contrib < 0.01
   if (any(low_contrib)) {
@@ -446,7 +446,7 @@ project_future_draws <- function(
   ))
 
   # --- 2. Draw loop ------------------------------------------------------
-  # MDS coords are fixed across draws — compute once from the Tps models
+  # MDS coords are fixed across draws - compute once from the Tps models
   # trained on current-era sample points. This keeps future points in the same
   # connectivity-aware coordinate space the KNN consensus was trained on.
   future_raw_coords  <- terra::crds(sample_pts)

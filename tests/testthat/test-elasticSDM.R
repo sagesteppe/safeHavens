@@ -293,7 +293,7 @@ test_that("create_spatial_cv_folds returns knndm object", {
   x_extracted <- extract_predictors_to_points(data$occurrences, data$predictors)
   train <- x_extracted[1:50, ]
 
-  result <- create_spatial_cv_folds(train, data$predictors, k = 5)
+  result <- create_spatial_cv_folds(train, data$predictors, data$planar_proj, k = 5)
 
   expect_s3_class(result, "knndm")
   expect_true("indx_train" %in% names(result))
@@ -309,7 +309,7 @@ test_that("create_spatial_cv_folds respects k parameter", {
   train <- x_extracted[1:50, ]
 
   for (k in c(3, 5, 10)) {
-    result <- create_spatial_cv_folds(train, data$predictors, k = k)
+    result <- create_spatial_cv_folds(train, data$predictors, data$planar_proj, k = k)
     expect_equal(length(result$indx_train), k)
     expect_equal(length(result$indx_test), k)
   }
@@ -323,7 +323,7 @@ test_that("create_spatial_cv_folds creates non-overlapping folds", {
   x_extracted <- extract_predictors_to_points(data$occurrences, data$predictors)
   train <- x_extracted[1:50, ]
 
-  result <- create_spatial_cv_folds(train, data$predictors, k = 5)
+  result <- create_spatial_cv_folds(train, data$predictors, data$planar_proj, k = 5)
 
   for (i in seq_along(result$indx_train)) {
     overlap <- intersect(result$indx_train[[i]], result$indx_test[[i]])
@@ -345,7 +345,7 @@ test_that("perform_feature_selection returns rfe object", {
   x_extracted <- x_extracted[complete.cases(sf::st_drop_geometry(x_extracted)), ]
   train <- x_extracted[1:50, ]
 
-  cv_indices <- create_spatial_cv_folds(train, data$predictors, k = 3)
+  cv_indices <- create_spatial_cv_folds(train, data$predictors, data$planar_proj, k = 3)
   result <- suppressWarnings(perform_feature_selection(train, cv_indices))
 
   expect_s3_class(result, "rfe")
@@ -366,7 +366,7 @@ test_that("fit_elastic_net_model returns list with required components", {
   x_extracted <- x_extracted[complete.cases(sf::st_drop_geometry(x_extracted)), ]
   train <- x_extracted[1:50, ]
 
-  cv_indices      <- create_spatial_cv_folds(train, data$predictors, k = 3)
+  cv_indices      <- create_spatial_cv_folds(train, data$predictors, data$planar_proj, k = 3)
   selected_preds  <- names(data$predictors)[1:4]
 
   result <- fit_elastic_net_model(train, selected_preds, cv_indices)
@@ -387,7 +387,7 @@ test_that("fit_elastic_net_model glmnet uses bestTune lambda and alpha", {
   x_extracted <- x_extracted[complete.cases(sf::st_drop_geometry(x_extracted)), ]
   train <- x_extracted[1:50, ]
 
-  cv_indices     <- create_spatial_cv_folds(train, data$predictors, k = 3)
+  cv_indices     <- create_spatial_cv_folds(train, data$predictors, data$planar_proj, k = 3)
   selected_preds <- names(data$predictors)[1:4]
 
   result <- fit_elastic_net_model(train, selected_preds, cv_indices)
@@ -418,7 +418,7 @@ test_that("evaluate_model_performance returns a confusionMatrix", {
   test  <- x_extracted[-index, ]
 
   selected_preds <- names(data$predictors)[1:4]
-  cv_indices     <- create_spatial_cv_folds(train, data$predictors, k = 3)
+  cv_indices     <- create_spatial_cv_folds(train, data$predictors, data$planar_proj, k = 3)
   model_results  <- fit_elastic_net_model(train, selected_preds, cv_indices)
 
   cm <- evaluate_model_performance(
@@ -448,7 +448,7 @@ test_that("create_spatial_predictions returns a SpatRaster", {
   train <- x_extracted[1:50, ]
 
   selected_preds <- names(data$predictors)[1:4]
-  cv_indices     <- create_spatial_cv_folds(train, data$predictors, k = 3)
+  cv_indices     <- create_spatial_cv_folds(train, data$predictors, data$planar_proj, k = 3)
   model_results  <- fit_elastic_net_model(train, selected_preds, cv_indices)
 
   rast <- create_spatial_predictions(
@@ -474,7 +474,7 @@ test_that("create_spatial_predictions matches predictor extent and resolution", 
   train <- x_extracted[1:50, ]
 
   selected_preds <- names(data$predictors)[1:4]
-  cv_indices     <- create_spatial_cv_folds(train, data$predictors, k = 3)
+  cv_indices     <- create_spatial_cv_folds(train, data$predictors, data$planar_proj, k = 3)
   model_results  <- fit_elastic_net_model(train, selected_preds, cv_indices)
 
   rast <- create_spatial_predictions(

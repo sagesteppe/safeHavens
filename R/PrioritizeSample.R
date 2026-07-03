@@ -106,8 +106,13 @@ PrioritizeSample <- function(
     vorons[[i]] <- sf::st_make_valid(vorons[[i]])
 
     # and add the pt classifications to each polygon
+    # st_intersects can occasionally return zero or multiple matches per
+    # voronoi cell (floating-point/topology edge cases after st_make_valid),
+    # and unlist() would then silently drop or duplicate rows, breaking
+    # cbind's row alignment. Each cell has exactly one true generating
+    # point, so st_nearest_feature always returns one match per cell.
     vorons[[i]] <- cbind(
-      cP = unlist(sf::st_intersects(vorons[[i]], ctrlPts[[i]])),
+      cP = sf::st_nearest_feature(vorons[[i]], ctrlPts[[i]]),
       sf::st_as_sf(vorons[[i]])
     )
     vorons[[i]]$Level <- ctrlPts[[i]]$lvl[vorons[[i]]$cP]

@@ -224,7 +224,7 @@ bayesianSDM <- function(
   test <- x[-index, ]
 
   # --- 5. Spatial CV folds (CAST knndm) ----------------------------------------
-  cv_folds <- create_spatial_cv_folds(train, predictors, k = k)
+  cv_folds <- create_spatial_cv_folds(train, predictors, planar_projection, k = k)
 
   # --- 6. Optional feature selection -------------------------------------------
   feature_selection <- match.arg(feature_selection)
