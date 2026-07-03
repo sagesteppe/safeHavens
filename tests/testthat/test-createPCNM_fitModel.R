@@ -498,7 +498,12 @@ test_that("createPCNM_fitModel full workflow", {
   )
   
   # Create CV structure
-  cv_indices <- CAST::knndm(data$occurrences, data$predictors, k = 3)
+  cv_indices <- create_spatial_cv_folds(
+    data$occurrences,
+    data$predictors,
+    data$planar_proj,
+    k = 3
+  )
   
   ctrl <- caret::rfeControl(
     method = "LGOCV",
