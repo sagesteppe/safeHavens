@@ -108,7 +108,7 @@ projectClustersBayes <- function(
   knn_consensus <- posterior_clusters$KNNModels$KNN_Cluster
   if (is.null(knn_consensus)) {
     stop(
-      "projectClustersBayes: KNN_Cluster is NULL — PosteriorCluster detected panmixia ",
+      "projectClustersBayes: KNN_Cluster is NULL - PosteriorCluster detected panmixia ",
       "(single cluster after noise removal). Future projection is not meaningful for a ",
       "panmictic result."
     )
@@ -117,7 +117,20 @@ projectClustersBayes <- function(
   mean_betas    <- scaling$mean_betas
   beta_draws    <- scaling$beta_draws   # n_stored_draws x n_vars matrix
   coord_wt      <- scaling$coord_wt     # must match what KNNs were trained on
-  env_vars      <- names(mean_betas)
+  tps_models    <- scaling$tps_models   # Tps models for MDS coord layers
+  env_vars      <- names(mean_betas)    # filtered: vars with >= 1% beta contribution
+
+  # Re-derive the full (pre-horseshoe-filter) env var list directly from the
+  # brms model formula - it is the authoritative source regardless of whether
+  # ScalingParams$env_vars_all was stored (it may be absent in older objects).
+  # env_vars_all is used ONLY for brms SDM prediction and MESS; KNN features
+  # stay as env_vars so the feature space matches what the KNNs were trained on.
+  fe_names_all <- rownames(brms::fixef(current_model))
+  fe_names_all <- sub("^b_", "", fe_names_all)
+  fe_names_all <- fe_names_all[
+    !grepl("^(Intercept|sgp|sdgp|lscale|s\\(|s[gp])", fe_names_all)
+  ]
+  env_vars_all <- fe_names_all[fe_names_all %in% names(future_predictors)]
 
   # Resolve n_future_draws: default to however many draws came in, cap at 100
   n_stored       <- nrow(beta_draws)
@@ -142,7 +155,7 @@ projectClustersBayes <- function(
   # the GP into future space is more honest than zeroing coordinates.
   future_pred_stack <- .build_future_pred_stack(
     future_predictors = future_predictors,
-    env_vars          = env_vars,
+    env_vars          = env_vars_all,
     planar_proj       = planar_proj
   )
 
@@ -163,13 +176,13 @@ projectClustersBayes <- function(
 
   # --- 2. MESS - identify novel climate --------------------------------------------
   ref_matrix <- terra::as.data.frame(
-    current_predictors[[env_vars]],
+    current_predictors[[env_vars_all]],
     na.rm = TRUE
   )
 
   mess_result <- terra::rast(
     dismo::mess(
-      x    = raster::stack(future_predictors[[env_vars]]),
+      x    = raster::stack(future_predictors[[env_vars_all]]),
       v    = ref_matrix,
       full = FALSE
     )
@@ -197,15 +210,19 @@ projectClustersBayes <- function(
     training_data = bSDM_object$TrainData,
     pred_mat      = pred_mat
   )
-  future_rescaled <- future_rr$RescaledPredictors
-  future_rescaled <- add_weighted_coordinates(future_rescaled, coord_wt)
-  names(future_rescaled)[names(future_rescaled) == "x"] <- "coord_x_w"
-  names(future_rescaled)[names(future_rescaled) == "y"] <- "coord_y_w"
+  future_rescaled  <- future_rr$RescaledPredictors
+  mds_rast_future  <- predict_mds_to_raster(tps_models, future_rescaled[[1]], suitable_habitat_binary)
+  future_rescaled  <- c(future_rescaled, mds_rast_future)
   # nocov end
 
   # --- 5. Project consensus clusters onto suitable + known areas -----------
+  # Subset future_rescaled to exactly the features the KNN was trained on.
+  # RescaleRasters_bayes returns ALL model env vars (pre-horseshoe filter);
+  # passing that full stack would include the dropped covariates and could
+  # confuse the KNN or caret's column-matching logic.
+  knn_features   <- c(env_vars, "coord_x_w", "coord_y_w")
   known_clusters <- terra::predict(
-    future_rescaled,
+    future_rescaled[[knn_features]],
     model = knn_consensus,
     na.rm = TRUE
   )
@@ -268,7 +285,7 @@ projectClustersBayes <- function(
     suitable_mask        = suitable_habitat_binary,
     env_vars             = env_vars,
     beta_draws           = beta_draws[seq_len(n_future_draws), , drop = FALSE],
-    coord_wt             = coord_wt,
+    tps_models           = tps_models,
     knn_consensus        = knn_consensus,
     n_future_pts         = n_future_pts,
     existing_cluster_ids = unique(posterior_clusters$Geometry$ID)
@@ -335,7 +352,10 @@ projectClustersBayes <- function(
 #' @param suitable_mask `SpatRaster` - binary suitable habitat (1 / NA).
 #' @param env_vars Character vector of environmental predictor names.
 #' @param beta_draws Numeric matrix (n_draws x n_vars) of posterior beta samples.
-#' @param coord_wt Numeric coordinate weight matching [PosteriorCluster()].
+#' @param tps_models List `list(axis1, axis2)` of `fields::Tps` models from
+#'   `posterior_clusters$ScalingParams$tps_models`, mapping geographic coordinates
+#'   to MDS axis values. Used to place future points in the same
+#'   connectivity-aware coordinate space the KNN consensus was trained on.
 #' @param knn_consensus Trained caret KNN (`KNN_Cluster` from [PosteriorCluster()]).
 #' @param n_future_pts Integer. Points to sample from future surface. Default `500`.
 #' @param existing_cluster_ids Integer vector of valid current-era cluster IDs.
@@ -348,7 +368,7 @@ project_future_draws <- function(
   suitable_mask,
   env_vars,
   beta_draws,
-  coord_wt,
+  tps_models,
   knn_consensus,
   n_future_pts         = 500L,
   existing_cluster_ids
@@ -356,6 +376,22 @@ project_future_draws <- function(
   n_draws         <- nrow(beta_draws)
   future_rescaled <- future_rescaled_rr$RescaledPredictors
   mean_betas_vec  <- colMeans(beta_draws)
+
+  # Drop variables with negligible beta contribution, mirroring PosteriorCluster.
+  # mean_betas_vec is computed from the draw subset (n_future_draws rows), so
+  # column means can shift relative to the full posterior - recheck the threshold.
+  contrib     <- abs(mean_betas_vec) / sum(abs(mean_betas_vec))
+  low_contrib <- contrib < 0.01
+  if (any(low_contrib)) {
+    message(sprintf(
+      "Dropping %d variable(s) with < 1%% beta contribution in future draws: %s",
+      sum(low_contrib),
+      paste(env_vars[low_contrib], collapse = ", ")
+    ))
+    env_vars       <- env_vars[!low_contrib]
+    beta_draws     <- beta_draws[, env_vars, drop = FALSE]
+    mean_betas_vec <- mean_betas_vec[env_vars]
+  }
 
   # --- 1. Sample fixed points from future suitable habitat ------------------
   message("  Sampling fixed future point set ...")
@@ -410,6 +446,15 @@ project_future_draws <- function(
   ))
 
   # --- 2. Draw loop ------------------------------------------------------
+  # MDS coords are fixed across draws - compute once from the Tps models
+  # trained on current-era sample points. This keeps future points in the same
+  # connectivity-aware coordinate space the KNN consensus was trained on.
+  future_raw_coords  <- terra::crds(sample_pts)
+  mds_coords_future  <- cbind(
+    stats::predict(tps_models$axis1, future_raw_coords),
+    stats::predict(tps_models$axis2, future_raw_coords)
+  )
+
   # Per-draw reweighting: the raster values are already scaled by |mean_beta|
   # via RescaleRasters_bayes. For draw d we rescale by |beta_d| instead, which
   # is equivalent to multiplying by |beta_d| / |mean_beta| per variable.
@@ -436,12 +481,9 @@ project_future_draws <- function(
       }
     }
 
-    pt_full <- add_coord_weights_to_points(
-      sample_pts = sample_pts,
-      pt_env     = pt_scaled,
-      coord_wt   = coord_wt,
-      env_vars   = env_vars
-    )
+    pt_full              <- pt_scaled
+    pt_full$coord_x_w   <- mds_coords_future[, 1]
+    pt_full$coord_y_w   <- mds_coords_future[, 2]
     pt_full <- pt_full[stats::complete.cases(pt_full), , drop = FALSE]
 
     preds     <- stats::predict(knn_consensus, newdata = pt_full)
@@ -468,13 +510,9 @@ project_future_draws <- function(
   # --- 4. Paint stability to raster - one terra::predict call ------------------
   # Use the already-correctly-scaled future_rescaled + coordinates as features,
   # mirroring exactly the feature space the stability regression will generalise over.
-  pt_mean_scaled <- pt_rr
-  pt_mean_scaled <- add_coord_weights_to_points(
-    sample_pts = sample_pts,
-    pt_env     = pt_mean_scaled,
-    coord_wt   = coord_wt,
-    env_vars   = env_vars
-  )
+  pt_mean_scaled             <- pt_rr
+  pt_mean_scaled$coord_x_w  <- mds_coords_future[, 1]
+  pt_mean_scaled$coord_y_w  <- mds_coords_future[, 2]
 
   complete_train <- stats::complete.cases(pt_mean_scaled) & !is.na(stability_scores)
   pt_train       <- pt_mean_scaled[complete_train, , drop = FALSE]
@@ -492,11 +530,10 @@ project_future_draws <- function(
 
   knn_future_stab <- train_regression_knn(X = pt_train, y = stab_train)
 
-  # Prediction raster: future_rescaled (already correct scale) + coord layers
+  # Prediction raster: future_rescaled + MDS coord layers (same Tps models as KNN training)
   pred_rescale_future <- future_rescaled[[env_vars]]
-  pred_rescale_future <- add_weighted_coordinates(pred_rescale_future, coord_wt)
-  names(pred_rescale_future)[names(pred_rescale_future) == "x"] <- "coord_x_w"
-  names(pred_rescale_future)[names(pred_rescale_future) == "y"] <- "coord_y_w"
+  mds_rast_stab       <- predict_mds_to_raster(tps_models, pred_rescale_future[[1]], suitable_mask)
+  pred_rescale_future <- c(pred_rescale_future, mds_rast_stab)
   pred_rescale_future <- terra::mask(pred_rescale_future, suitable_mask)
 
   stability_raster <- terra::predict(

@@ -79,7 +79,12 @@ elasticSDM <- function(
   test <- x[-index, ]
 
   # Create spatial CV folds
-  indices_knndm <- create_spatial_cv_folds(train, predictors, k = 5)
+  indices_knndm <- create_spatial_cv_folds(
+    train,
+    predictors,
+    planar_projection,
+    k = 5
+  )
 
   # Perform recursive feature elimination
   lmProfile <- perform_feature_selection(train, indices_knndm)
@@ -394,11 +399,17 @@ extract_predictors_to_points <- function(occurrences, predictors) {
 #'
 #' @param train_data SF object with training data
 #' @param predictors Raster stack of predictors
+#' @param planar_proj Numeric, or character vector. An EPSG code, or a proj4 string, for a
+#' planar coordinate projection, in meters. CAST::knndm requires either projected coordinates
+#' (euclidean distances) or a `great_circle` dist_fun for lon/lat; train_data is not
+#' guaranteed to already be planar (e.g. raw occurrence data is commonly supplied in
+#' geographic CRS), so we reproject it here rather than assume.
 #' @param k Number of folds (default 5)
 #' @return CAST knndm object with CV fold indices
 #' @keywords internal
 #' @noRd
-create_spatial_cv_folds <- function(train_data, predictors, k = 5) {
+create_spatial_cv_folds <- function(train_data, predictors, planar_proj, k = 5) {
+  train_data <- sf::st_transform(train_data, planar_proj)
   suppressMessages(CAST::knndm(train_data, predictors, k = k))
 }
 
