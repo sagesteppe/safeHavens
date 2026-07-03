@@ -342,6 +342,7 @@ current_cluster <- PosteriorCluster(
 Drawing 100 posterior beta samples ...
 Sampling fixed point set from prediction surface ...
   5000 of 5000 requested points have complete predictor data.
+Computing habitat cost-distance MDS coordinates ...
 Clustering over 100 posterior draws ...
   Draw 25 / 100
   Draw 50 / 100
@@ -349,6 +350,7 @@ Clustering over 100 posterior draws ...
   Draw 100 / 100
 Computing co-occurrence matrix ...
 Deriving consensus clustering ...
+  Consensus k = 20  [Hartigan = 20 (primary), CH = 4, Gamma = 20].
 Computing top-3 cluster assignments per point ...
 Projecting consensus clusters to raster ...
 Loading required package: lattice
@@ -386,9 +388,9 @@ language groups read books) has not yet occurred on these rasters, so
 the numbers differ from the consensus surface.
 
 ``` r
+
 par(mfrow = c(1, 3))
 plot(as.factor(current_cluster$SummaryRaster$consensus), main = 'Consensus')
-Warning: [plot] unknown categories in raster values
 plot(current_cluster$RankRaster$rank2_final, main = '2nd most')
 plot(current_cluster$RankRaster$rank3_final, main = '3rd most')
 ```
@@ -457,17 +459,15 @@ Warning: [spatSample] fewer cells returned than requested
     ******************************************************************* 
     * Among all indices:                                                
     * 4 proposed 2 as the best number of clusters 
-    * 9 proposed 3 as the best number of clusters 
-    * 1 proposed 4 as the best number of clusters 
-    * 3 proposed 6 as the best number of clusters 
-    * 1 proposed 9 as the best number of clusters 
-    * 1 proposed 10 as the best number of clusters 
-    * 1 proposed 15 as the best number of clusters 
-    * 3 proposed 16 as the best number of clusters 
+    * 4 proposed 3 as the best number of clusters 
+    * 10 proposed 4 as the best number of clusters 
+    * 1 proposed 16 as the best number of clusters 
+    * 1 proposed 18 as the best number of clusters 
+    * 3 proposed 20 as the best number of clusters 
 
                        ***** Conclusion *****                            
      
-    * According to the majority rule, the best number of clusters is  3 
+    * According to the majority rule, the best number of clusters is  4 
      
      
     ******************************************************************* 

@@ -174,9 +174,9 @@ knitr::kable(st)
 
 |            |      x |
 |:-----------|-------:|
-| user.self  | 27.937 |
-| sys.self   |  0.049 |
-| elapsed    | 27.992 |
+| user.self  | 22.015 |
+| sys.self   |  0.055 |
+| elapsed    | 22.076 |
 | user.child |  0.000 |
 | sys.child  |  0.000 |
 
@@ -355,7 +355,7 @@ pts <- pts[, names(pts)!='biome' ] # remove categorical variable for distance ca
 
 pca_results <- stats::prcomp(pts, scale = TRUE)
 round(pca_results$sdev^2 / sum(pca_results$sdev^2), 2) # variance explained
-[1] 0.58 0.26 0.10 0.04 0.02 0.00 0.00 0.00
+[1] 0.58 0.23 0.11 0.05 0.02 0.00 0.00 0.00
 pca_raster <- terra::predict(predictors, pca_results)
 ```
 
@@ -438,9 +438,9 @@ knitr::kable(st)
 
 |            |      x |
 |:-----------|-------:|
-| user.self  | 35.815 |
-| sys.self   |  0.002 |
-| elapsed    | 35.825 |
+| user.self  | 28.093 |
+| sys.self   |  0.003 |
+| elapsed    | 28.102 |
 | user.child |  0.000 |
 | sys.child  |  0.000 |
 

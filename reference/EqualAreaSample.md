@@ -82,7 +82,7 @@ system.time(
 #> Warning: did not converge in 10 iterations
 #> Warning: did not converge in 10 iterations
 #>    user  system elapsed 
-#>   5.305   0.020   5.325 
+#>   3.829   0.026   3.856 
 
 plot(nc, main = 'Counties of North Carolina')
 

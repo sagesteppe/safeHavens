@@ -122,26 +122,26 @@ Confusion Matrix and Statistics
 
           Reference
 Prediction  0  1
-         0 18  1
-         1  5 21
+         0 18  2
+         1  5 20
                                           
-               Accuracy : 0.8667          
-                 95% CI : (0.7321, 0.9495)
+               Accuracy : 0.8444          
+                 95% CI : (0.7054, 0.9351)
     No Information Rate : 0.5111          
-    P-Value [Acc > NIR] : 5.62e-07        
+    P-Value [Acc > NIR] : 3.102e-06       
                                           
-                  Kappa : 0.7343          
+                  Kappa : 0.6897          
                                           
- Mcnemar's Test P-Value : 0.2207          
+ Mcnemar's Test P-Value : 0.4497          
                                           
-            Sensitivity : 0.9545          
+            Sensitivity : 0.9091          
             Specificity : 0.7826          
-         Pos Pred Value : 0.8077          
-         Neg Pred Value : 0.9474          
+         Pos Pred Value : 0.8000          
+         Neg Pred Value : 0.9000          
              Prevalence : 0.4889          
-         Detection Rate : 0.4667          
-   Detection Prevalence : 0.5778          
-      Balanced Accuracy : 0.8686          
+         Detection Rate : 0.4444          
+   Detection Prevalence : 0.5556          
+      Balanced Accuracy : 0.8458          
                                           
        'Positive' Class : 1               
                                           

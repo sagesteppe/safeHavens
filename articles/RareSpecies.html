@@ -300,15 +300,15 @@ least 999 bootstraps for real-world applications.</p>
 <tbody>
 <tr class="odd">
 <td align="left">user.self</td>
-<td align="right">27.937</td>
+<td align="right">22.015</td>
 </tr>
 <tr class="even">
 <td align="left">sys.self</td>
-<td align="right">0.049</td>
+<td align="right">0.055</td>
 </tr>
 <tr class="odd">
 <td align="left">elapsed</td>
-<td align="right">27.992</td>
+<td align="right">22.076</td>
 </tr>
 <tr class="even">
 <td align="left">user.child</td>
@@ -615,7 +615,7 @@ them.</p>
 <span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a></span>
 <span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a>pca_results <span class="ot">&lt;-</span> stats<span class="sc">::</span><span class="fu">prcomp</span>(pts, <span class="at">scale =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a><span class="fu">round</span>(pca_results<span class="sc">$</span>sdev<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> <span class="fu">sum</span>(pca_results<span class="sc">$</span>sdev<span class="sc">^</span><span class="dv">2</span>), <span class="dv">2</span>) <span class="co"># variance explained</span></span>
-<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a>[<span class="dv">1</span>] <span class="fl">0.58</span> <span class="fl">0.26</span> <span class="fl">0.10</span> <span class="fl">0.04</span> <span class="fl">0.02</span> <span class="fl">0.00</span> <span class="fl">0.00</span> <span class="fl">0.00</span></span>
+<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a>[<span class="dv">1</span>] <span class="fl">0.58</span> <span class="fl">0.23</span> <span class="fl">0.11</span> <span class="fl">0.05</span> <span class="fl">0.02</span> <span class="fl">0.00</span> <span class="fl">0.00</span> <span class="fl">0.00</span></span>
 <span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a>pca_raster <span class="ot">&lt;-</span> terra<span class="sc">::</span><span class="fu">predict</span>(predictors, pca_results)</span></code></pre></div>
 <p>From the above, we see that the first two PCA axes account for a
 large portion of the variance observed in this landscape.</p>
@@ -680,15 +680,15 @@ matrix.</p>
 <tbody>
 <tr class="odd">
 <td align="left">user.self</td>
-<td align="right">35.815</td>
+<td align="right">28.093</td>
 </tr>
 <tr class="even">
 <td align="left">sys.self</td>
-<td align="right">0.002</td>
+<td align="right">0.003</td>
 </tr>
 <tr class="odd">
 <td align="left">elapsed</td>
-<td align="right">35.825</td>
+<td align="right">28.102</td>
 </tr>
 <tr class="even">
 <td align="left">user.child</td>
