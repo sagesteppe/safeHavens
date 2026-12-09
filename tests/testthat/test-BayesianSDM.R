@@ -601,6 +601,37 @@ test_that("create_bayes_spatial_predictions uses ndraws = round(iter/2)", {
 
 
 # =============================================================================
+# 4b. bayesianSDM argument checks
+# =============================================================================
+
+test_that("bayesianSDM errors early when warmup leaves no posterior draws", {
+  pts   <- make_points()
+  preds <- make_predictors(2)
+
+  # warmup equal to iter -> zero sampling iterations
+  expect_error(
+    bayesianSDM(x = pts, predictors = preds, planar_projection = 3857,
+                iter = 500, warmup = 500),
+    "`warmup` \\(500\\) must be less than `iter` \\(500\\)"
+  )
+
+  # warmup greater than iter
+  expect_error(
+    bayesianSDM(x = pts, predictors = preds, planar_projection = 3857,
+                iter = 500, warmup = 1000),
+    "must be less than `iter`"
+  )
+
+  # iter below the default warmup (2000), e.g. iter = 2000 alone
+  expect_error(
+    bayesianSDM(x = pts, predictors = preds, planar_projection = 3857,
+                iter = 2000),
+    "`warmup` \\(2000\\) must be less than `iter` \\(2000\\)"
+  )
+})
+
+
+# =============================================================================
 # 5. bayesianSDM branch tests (mocked brm + CAST)
 # =============================================================================
 

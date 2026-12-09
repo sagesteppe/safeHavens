@@ -95,9 +95,10 @@ Relies on horseshoe prior for shrinkage.}
 \item{iter}{Integer. Total iterations per chain (including warmup). Defaults
 to \code{5000}.}
 
-\item{warmup}{Integer. Warmup iterations per chain. Defaults to \code{1000}.}
+\item{warmup}{Integer. Warmup iterations per chain; must be less than \code{iter}.
+Defaults to \code{2000}.}
 
-\item{cores}{Integer. Parallel cores. Defaults to 4.}
+\item{cores}{Integer. Parallel cores. Defaults to 8.}
 
 \item{k}{Integer. Number of spatial CV folds (CAST \code{knndm}). Defaults to
 \code{5}.}
@@ -108,7 +109,7 @@ to \code{5000}.}
 \code{"cmdstanr"} (recommended, faster) or \code{"rstan"}. Defaults to
 \code{"cmdstanr"}.}
 
-\item{fact}{Numeric, default 2.0.
+\item{fact}{Numeric, default 3.
 Factor to multiple the number of occurrence records by to generate the number of background (absence) points. #'}
 
 \item{loo_subsample_n}{Integer or \code{NULL}. When the training set exceeds 5 000
@@ -192,7 +193,8 @@ result <- bayesianSDM(
   pca_axes          = 5,
   prior_type        = "horseshoe",
   chains            = 4,
-  iter              = 2000
+  iter              = 2000,
+  warmup            = 1000
 )
 
 terra::plot(result$RasterPredictions)

@@ -64,8 +64,9 @@
 #' @param chains Integer. Number of MCMC chains. Defaults to `4`.
 #' @param iter Integer. Total iterations per chain (including warmup). Defaults
 #'   to `5000`.
-#' @param warmup Integer. Warmup iterations per chain. Defaults to `1000`.
-#' @param cores Integer. Parallel cores. Defaults to 4.
+#' @param warmup Integer. Warmup iterations per chain; must be less than `iter`.
+#'   Defaults to `2000`.
+#' @param cores Integer. Parallel cores. Defaults to 8.
 #' @param loo_subsample_n Integer or `NULL`. When the training set exceeds 5 000
 #'   observations, LOO is computed via subsampling. If `NULL` (default), the
 #'   subsample size is set automatically (20 \% at n = 5 000, tapering to 5 \%
@@ -84,7 +85,7 @@
 #'   `output_dir = "/persistent/path"` here so cmdstanr writes its CSV files to
 #'   a non-temporary location; without this the compiled model binary is lost
 #'   when the session ends and moment matching will fail on reload.
-#' @param fact Numeric, default 2.0.
+#' @param fact Numeric, default 3.
 #'  Factor to multiple the number of occurrence records by to generate the number of background (absence) points. #'
 #' @returns A named list with the following elements, mirroring [elasticSDM()]:
 #' \describe{
@@ -137,7 +138,8 @@
 #'   pca_axes          = 5,
 #'   prior_type        = "horseshoe",
 #'   chains            = 4,
-#'   iter              = 2000
+#'   iter              = 2000,
+#'   warmup            = 1000
 #' )
 #'
 #' terra::plot(result$RasterPredictions)
@@ -175,6 +177,13 @@ bayesianSDM <- function(
 ) {
   prior_type <- match.arg(prior_type)
   dots <- list(...)
+
+  if (warmup >= iter) {
+    stop(sprintf(
+      "`warmup` (%d) must be less than `iter` (%d); otherwise no posterior draws are kept.",
+      as.integer(warmup), as.integer(iter)
+    ), call. = FALSE)
+  }
 
   # ----0. Optional VIFcor on covariables --------------------------------------
   # remove highly collinear features before the feature selection pass.
