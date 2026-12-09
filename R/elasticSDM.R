@@ -19,7 +19,7 @@
 #' This is expected to decrease confusion matrix results on out of sample data, but result in more realistic results.
 
 #' Defaults to TRUE for use with `EnvironmentalBasedSample`, but FALSE should be used with `Predictive Provenance` type workstreams.
-#' @examples \dontrun{
+#' @examples
 #'
 #'  x <- read.csv(file.path(system.file(package="dismo"), 'ex', 'bradypus.csv'))
 #'  x <- x[,c('lon', 'lat')]
@@ -36,7 +36,6 @@
 #'      '+proj=laea +lon_0=-421.171875 +lat_0=-16.8672134 +datum=WGS84 +units=m +no_defs')
 #'
 #'  terra::plot(sdModel$RasterPredictions)
-#' }
 #' @returns A list of 12 objects, each of these subsequently used in the downstream SDM post processing sequence, or which we think are best written to disk.
 #' The actual model prediction on a raster surface are present in the first list 'RasterPredictions', the independent variables used in the final model are present in 'Predictors', and just the global PCNM/MEM raster surfaces are in 'PCNM'.
 #' The fit model is in 'Model', while the cross validation folds are stored in 'CVStructure', results from a single test/train partition in 'ConfusionMatrix', and the two data split in 'TrainData' and 'TestData' finally the 'PredictMatrix' which was used for classifying the test data for the confusion matrix.

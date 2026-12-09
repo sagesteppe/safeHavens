@@ -46,7 +46,6 @@ In final processing \code{n_breaks} are applied based on distances from the desi
 Note that if you are submitting data from the \code{PolygonBasedSample}, the column \code{n}, must be maintained.
 }
 \examples{
-\dontrun{
 nc <- sf::st_read(system.file("shape/nc.shp", package="sf"), quiet = TRUE) |>
   dplyr::select(NAME) |>
   sf::st_transform(5070) # should be in planar coordinate system.
@@ -74,5 +73,4 @@ ps[['Geometry']] |> ### to visualize without the priority zones within.
   ggplot2::labs(fill = 'Sample Order', title = 'Priority guidance for sampling order') +
   ggplot2::theme_void() +
   ggplot2::theme(legend.position= 'bottom')
-}
 }

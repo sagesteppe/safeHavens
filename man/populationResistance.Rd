@@ -82,7 +82,23 @@ Resistance is treated as isotropic (no slope directionality).
 Clustering is based on pairwise IBR distances and can be visualized or used to guide sampling schemes.
 }
 \examples{
-\dontrun{
+# Build input rasters from the example data shipped with the package.
+ext_dir <- system.file("extdata", package = "safeHavens")
+tri_r <- terra::rast(file.path(ext_dir, "tri.tif"))
+
+vect_ones <- function(f) { # read a vector layer and give it a value to rasterize
+  v <- terra::vect(file.path(ext_dir, f))
+  v$Value <- 1
+  v
+}
+lakes_v <- vect_ones("lakes.gpkg")
+lakes_v <- lakes_v[lakes_v$TYPE == "Lake", ] # drop reservoirs
+
+ocean_r  <- terra::rasterize(vect_ones("oceans.gpkg"), tri_r, field = "Value", background = 0.1)
+lakes_r  <- terra::rasterize(lakes_v, tri_r, field = "Value", background = 0.1)
+rivers_r <- terra::rasterize(vect_ones("rivers.gpkg"), tri_r, field = "Value", background = 0.1)
+base_rast <- terra::rast(ocean_r) # empty template raster
+
 # Prepare resistance raster once
 
 # this also can run internally in `population resistance`,
@@ -96,19 +112,24 @@ res <- buildResistanceSurface(
   tri = tri_r
 )
 
+# Example occurrence records
+pops_sf <- read.csv(file.path(system.file(package = "dismo"), "ex", "bradypus.csv")) |>
+  sf::st_as_sf(coords = c("lon", "lat"), crs = 4326)
+
 # Run population resistance clustering
 out <- populationResistance(
   populations_sf = pops_sf,
   base_raster = base_rast,
   resistance_surface = res,
-  n_points = 5,
-  graph_method = "mst",
+  n_points = 20,
+  planar_proj = 3857,
+  buffer_dist = 125000,
+  graph_method = "complete",
   ibr_method = "leastcost"
 )
 
 # Access the results
 ibr_matrix <- out$ibr_matrix
 graph <- out$spatial_graph
-}
 
 }

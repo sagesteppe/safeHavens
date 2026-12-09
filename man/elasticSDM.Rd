@@ -50,7 +50,6 @@ by shrinking terms from models we are able to get levels of ecological inference
 prohibited by older model selection frameworks.
 }
 \examples{
-\dontrun{
 
  x <- read.csv(file.path(system.file(package="dismo"), 'ex', 'bradypus.csv'))
  x <- x[,c('lon', 'lat')]
@@ -67,5 +66,4 @@ sdModel <- elasticSDM(
      '+proj=laea +lon_0=-421.171875 +lat_0=-16.8672134 +datum=WGS84 +units=m +no_defs')
 
  terra::plot(sdModel$RasterPredictions)
-}
 }

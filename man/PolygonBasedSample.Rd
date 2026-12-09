@@ -63,8 +63,8 @@ Available methods for zone selection:
 }
 }
 \examples{
-\dontrun{
-library(tidyverse)
+library(dplyr)
+library(ggplot2)
 
 sr_mat <- rbind(
   c(0,0), c(10,0), c(10,10), c(0,10), c(0,0)
@@ -111,7 +111,7 @@ bp +
 
 bp +
   geom_sf(data = res1, alpha = 0.9) +
-  geom_sf_label(data = pstz,aes(label = pstz_key))
+  geom_sf_label(data = zone_polys, aes(label = pstz_key))
 
 ## note that we get the largest polygon from EACH group to sample from.
 
@@ -183,5 +183,4 @@ res5 |>
   sf::st_drop_geometry() |>
   arrange(-Count) |>
   knitr::kable()
-}
 }

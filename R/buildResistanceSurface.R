@@ -18,7 +18,23 @@
 #' @param addtl_w Numeric vector. Must equal the length of addtl_r exactly. Weights for the additional rasters layers to include in the resistance surface
 
 #' @examples
-#' \dontrun{
+#' # Build input rasters from the example data shipped with the package.
+#' ext_dir <- system.file("extdata", package = "safeHavens")
+#' tri_r <- terra::rast(file.path(ext_dir, "tri.tif"))
+#'
+#' vect_ones <- function(f) { # read a vector layer and give it a value to rasterize
+#'   v <- terra::vect(file.path(ext_dir, f))
+#'   v$Value <- 1
+#'   v
+#' }
+#' lakes_v <- vect_ones("lakes.gpkg")
+#' lakes_v <- lakes_v[lakes_v$TYPE == "Lake", ] # drop reservoirs
+#'
+#' ocean_r  <- terra::rasterize(vect_ones("oceans.gpkg"), tri_r, field = "Value", background = 0.1)
+#' lakes_r  <- terra::rasterize(lakes_v, tri_r, field = "Value", background = 0.1)
+#' rivers_r <- terra::rasterize(vect_ones("rivers.gpkg"), tri_r, field = "Value", background = 0.1)
+#' base_rast <- terra::rast(ocean_r) # empty template raster
+#'
 #' # Prepare resistance raster
 #'
 #' # this also can run internally in `population resistance`,
@@ -31,7 +47,6 @@
 #'   rivers = rivers_r,
 #'   tri = tri_r
 #' )
-#' }
 #' @export
 buildResistanceSurface <- function(
   base_raster,

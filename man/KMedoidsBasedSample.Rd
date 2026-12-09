@@ -60,7 +60,6 @@ Note that the input data \emph{require} two boolean (TRUE/FALSE) columns, 'requi
 'certain' notes that the user is confident are of the taxon at hand; this will default to all FALSE, meaning all sites except 'required' sites will be dropped in simulations.
 }
 \examples{
-\dontrun{
 library(ggplot2)
 
  ### create sample data
@@ -83,7 +82,7 @@ library(ggplot2)
  df[order(dists2c)[1],'required'] <- TRUE
 
  ## we will simulate coordinate uncertainty on a number of sites.
- uncertain_sites <- sample(setdiff(seq_len(n), which(df$required)), size = min(6, n_sites-3))
+ uncertain_sites <- sample(setdiff(seq_len(n_sites), which(df$required)), size = min(6, n_sites-3))
  df$coord_uncertainty[uncertain_sites] <- runif(length(uncertain_sites), 5000, 100000) # meters
 
  # the function can take up to take matrices. the first (required) is a geographic distance
@@ -100,13 +99,13 @@ library(ggplot2)
  head(df)
 
  test_data <- list(distances = dist_mat, sites = df)
- rm(dist_mat, df, n, uncertain_sites, dists2c)
+ rm(dist_mat, df, n_sites, uncertain_sites, dists2c)
 
  # small quick run
    system.time(
-     res <- maximizeDispersion(  ## reduce some parameters for faster run.
+     res <- KMedoidsBasedSample(  ## reduce some parameters for faster run.
        input_data = test_data,
-       n_bootstrap = 500,
+       n_bootstrap = 99,
        n_local_search_iter = 50,
        n_restarts = 2
      )
@@ -140,5 +139,4 @@ library(ggplot2)
    geom_point() +
 #   ggrepel::geom_label_repel(aes(label = sample_rank), size = 4) +
    theme_minimal()
-}
 }

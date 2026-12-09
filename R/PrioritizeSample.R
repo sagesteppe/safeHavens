@@ -26,7 +26,6 @@
 #' The ID corresponds to the sample unit, SampleOrder is the order in which to prioritize sampling from each unit,
 #' Level is the priority level within each unit (1 being highest), and geometry is the spatial geometry of the prioritization zones.
 #' @examples
-#' \dontrun{
 #' nc <- sf::st_read(system.file("shape/nc.shp", package="sf"), quiet = TRUE) |>
 #'   dplyr::select(NAME) |>
 #'   sf::st_transform(5070) # should be in planar coordinate system.
@@ -54,7 +53,6 @@
 #'   ggplot2::labs(fill = 'Sample Order', title = 'Priority guidance for sampling order') +
 #'   ggplot2::theme_void() +
 #'   ggplot2::theme(legend.position= 'bottom')
-#' }
 #' @export
 PrioritizeSample <- function(
   x,
