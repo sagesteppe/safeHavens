@@ -121,7 +121,7 @@ zone_polys = data.frame(
   sf::st_collection_extract('POLYGON') |>
   sf::st_as_sf() |>
   ## make up seed zones on the fly, assign multiple polygons to some zones.
-  dplyr::mutate(pstz_key = sample(LETTERS[1:7], size = 10, replace = T)) |>
+  dplyr::mutate(pstz_key = sample(LETTERS[1:7], size = 10, replace = TRUE)) |>
   dplyr::rename('geometry' = x) |>
   sf::st_crop(x)
 #> Warning: attribute variables are assumed to be spatially constant throughout all geometries
