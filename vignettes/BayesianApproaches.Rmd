@@ -9,12 +9,10 @@ description: >
   Using Bayesian approaches for EnvironmentalBasedSample.
 ---
 
-```{r universal knitr options, include = FALSE}
-knitr::opts_chunk$set(
-  collapse = TRUE,
-  comment = ""
-)
-```
+<!-- BayesianApproaches.Rmd is generated from BayesianApproaches.Rmd.orig.
+     Edit the .orig file, then run `Rscript vignettes/precompute.R`. -->
+
+
 
 # Species Distribution Modelling
 
@@ -43,7 +41,8 @@ Recall these foundational steps as we transition into Bayesian-specific applicat
 To keep this vignette concise, some intermediate processing steps will be 'hidden.' 
 This ensures the focus remains on the distinct Bayesian approach discussed in the sections above.
 
-```{r load libraries, message = F, warning = F}
+
+``` r
 library(safeHavens)
 library(sf) ## vector operations
 library(terra) ## raster operations
@@ -57,130 +56,24 @@ library(DHARMa) ## model resiudals
 library(tidybayes) ## various posterior plots
 ```
 
-```{r Download species occurrence data, echo = FALSE}
-cols = c('decimalLatitude', 'decimalLongitude', 'dateIdentified', 'species', 'acceptedScientificName', 'datasetName', 
-  'coordinateUncertaintyInMeters', 'basisOfRecord', 'institutionCode', 'catalogNumber')
 
-## download species data using scientificName, can use keys and lookup tables for automating many taxa. 
-hemi <- rgbif::occ_search(scientificName = "Helianthella microcephala")
-hemi <- hemi[['data']][,cols]  |>
-  drop_na(decimalLatitude, decimalLongitude) |> # any missing coords need dropped. 
-  distinct(decimalLatitude, decimalLongitude, .keep_all = TRUE) |> # no dupes can be present
-  st_as_sf(coords = c( 'decimalLongitude', 'decimalLatitude'), crs = 4326, remove = F) 
-```
 
-```{r prep basemap, echo = F, warning=F}
-western_states <- spData::us_states |> ## for making a quick basemap. 
-  dplyr::filter(NAME %in% 
-    c('Utah', 'Arizona', 'Colorado', 'New Mexico', 'Wyoming', 'Nevada', 'Idaho', 'California')) |>
-  dplyr::select(NAME, geometry) |>
-  st_transform(4326)
+![plot of chunk prep basemap](bayes-figs/prep-basemap-1.png)
 
-bb <- st_bbox(
-  c(
-    xmin = -114.5, 
-    xmax = -106, 
-    ymax = 42, 
-    ymin = 33.5
-    ),
-    crs = st_crs(4326)
-    )
 
-western_states <- st_crop(western_states, bb)
 
-theme_navy <- function(base_size = 14, base_family = "sans") {
-  ggplot2::theme_grey(base_size = base_size, base_family = base_family) +
-  ggplot2::theme(
-    plot.title        = ggplot2::element_text(face = "bold", size = rel(1.2),
-                          hjust = 0.5, colour = "#dce3f0"),
-    text              = ggplot2::element_text(colour = "#dce3f0"),
-    panel.background  = ggplot2::element_rect(fill = "#0d1220", colour = NA),
-    plot.background   = ggplot2::element_rect(fill = "#0a0e1a", colour = NA),
-    panel.border      = ggplot2::element_rect(fill = NA, colour = NA),
-    axis.title        = ggplot2::element_text(face = "bold", size = rel(1),
-                          colour = "#dce3f0"),
-    axis.text         = ggplot2::element_text(colour = "#8a99b8"),
-    axis.line.x       = ggplot2::element_line(colour = "#3a4a6b"),
-    axis.line.y       = ggplot2::element_line(colour = "#3a4a6b"),
-    axis.ticks        = ggplot2::element_line(colour = "#3a4a6b"),
-    panel.grid.major  = ggplot2::element_line(colour = "#1c2540"),
-    panel.grid.minor  = ggplot2::element_blank(),
-    legend.background = ggplot2::element_rect(fill = "#0a0e1a", colour = NA),
-    legend.key        = ggplot2::element_rect(fill = "#0a0e1a", colour = NA),
-    legend.position   = "bottom",
-    legend.direction  = "horizontal",
-    strip.background  = ggplot2::element_rect(fill = "#1c2540", colour = "#1c2540"),
-    strip.text        = ggplot2::element_text(face = "bold", colour = "#dce3f0")
-  )
-}
 
-bmap <- ggplot() + 
-    geom_sf(data = western_states, fill = NA, lwd = 1.25) + 
-    geom_sf(data = hemi, col = 'white') +
-    theme_minimal() +
-    coord_sf(
-        xlim = c(bb[['xmin']], bb[['xmax']]), 
-        ylim = c(bb[['ymin']], bb[['ymax']])
-        )  +
-    theme_navy() + 
-    theme(
-      axis.title.x=element_blank(),
-      axis.text.x=element_blank(),
-      axis.ticks.x=element_blank()
-      )
 
-bmap +
-    labs(title = 'Helianthella microcephala\noccurrence records')
-```
 
-```{r remove cols and western states, echo = F}
-rm(cols, western_states)
-```
 
-```{r deal with geodata path, echo =F}
-options(geodata_default_path = tempdir())
-```
 
-```{r download data, echo = FALSE, message=F}
-# Download WorldClim bioclim at ~10 km
-bio_current <- worldclim_global(var="bioc", res=2.5)
-
-bio_future <- cmip6_world(
-  model = "CNRM-CM6-1", ## modelling method
-  ssp   = "245", ## "Middle of the Road" scenario
-  time  = "2041-2060", # time period
-  var   = "bioc", # just use the bioclim variables
-  res   = 2.5
-)
-
-# Crop to domain 
-bbox <- ext(bb)
-
-bio_current <- crop(bio_current, bbox)
-bio_future <- crop(bio_future, bbox)
-```
-
-```{r standardize raster layer names, echo = FALSE}
-simplify_names <- function(x){
-    paste0('bio_', sprintf("%02d", as.numeric(gsub('\\D+','', names(x)))))
-}
-
-names(bio_current) <- gsub('^.*5m_', '', names(bio_current))
-names(bio_future) <- gsub('^.*2060_', '', names(bio_future))
-
-names(bio_current) <- simplify_names(bio_current)
-names(bio_future) <- simplify_names(bio_future)
-
-hemi <- select(hemi) 
-
-rm(simplify_names)
-```
 
 ## fit the model
 Here we fit as SDM using `bayesianSDM`. 
 For arguments, it requires occurrence data `x`, a raster stack of `predictors`, a `quantile_v` offset used to create pseudo-absence data, and a `planar_proj` used to calculate distances between occurrence data and possible pseudo-absence points.
 
-```{r Create Species Distribution Model, message=F, warning=F, eval=F}
+
+``` r
 sdModel <- bayesianSDM( 
   x = hemi,
   pca_predictors = FALSE,
@@ -195,18 +88,12 @@ sdModel <- bayesianSDM(
   )
 ```
 
-```{r save model, eval = F, echo = F}
-#setwd('~/Documents/assoRted/safeHavens/vignettes')
-#sdModel$RasterPredictions <- terra::wrap(sdModel$RasterPredictions)
-#sdModel$Predictors <- NULL ## need to save some memory
-#sdModel$RasterPredictions_sd <- terra::wrap(sdModel$RasterPredictions_sd)
-#sdModel$AOA <- terra::wrap(sdModel$AOA)
-#saveRDS(sdModel, file.path('..', 'inst', 'extdata', 'BayesSDM.rds'))
-```
+
 
 Load a run of the model described above for the sake of this vignettes processing speed.
 
-```{r load pre-computed sdmodel}
+
+``` r
 sdModel <- readRDS(
   file.path(system.file(package="safeHavens"), 'extdata',  'BayesSDM.rds')
   )
@@ -225,7 +112,8 @@ Under the hood, this function uses `brms`, which dispatches to Stan, to fit a Ba
 ### explore the output
 
 Plot the predictions 
-```{r Explore SDM output - Different alpha}
+
+``` r
 sdm_td <- sdModel$TrainData
 
 par(mfrow = c(1, 2))
@@ -236,12 +124,46 @@ points(vect(sdm_td[sdm_td$occurrence==0,]),col = 'red', cex = 0.5)
 plot(sdModel$RasterPredictions_sd, main = 'sd prediction')
 points(vect(sdm_td[sdm_td$occurrence==1,]),col = 'black', cex = 0.5)
 points(vect(sdm_td[sdm_td$occurrence==0,]),col = 'red', cex = 0.5)
+```
+
+![plot of chunk Explore SDM output - Different alpha](bayes-figs/Explore-SDM-output---Different-alpha-1.png)
+
+``` r
 par(mfrow = c(1, 1))
 ```
 
 The brms:: model summary can be accessed from the sdModel list.
-```{r general moel overview}
+
+``` r
 sdModel$Model
+Warning: There were 32 divergent transitions after warmup. Increasing
+adapt_delta above 0.99 may help. See
+http://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
+ Family: bernoulli 
+  Links: mu = logit 
+Formula: occurrence ~ bio_02 + bio_03 + bio_04 + bio_09 + bio_14 + s(gp_x, gp_y, bs = "gp", k = 50) 
+   Data: sf::st_drop_geometry(train) (Number of observations: 415) 
+  Draws: 4 chains, each with iter = 5000; warmup = 2000; thin = 1;
+         total post-warmup draws = 12000
+
+Smoothing Spline Hyperparameters:
+                 Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+sds(sgp_xgp_y_1)  1076.12    420.52   479.08  2109.27 1.00     2349     4826
+
+Regression Coefficients:
+            Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+Intercept       5.15      7.15    -3.30    21.86 1.00     2420     5747
+bio_02         -0.03      0.11    -0.32     0.09 1.00     5916     5747
+bio_03         -0.06      0.10    -0.31     0.03 1.00     3753     6509
+bio_04         -0.00      0.00    -0.02     0.00 1.00     2778     6755
+bio_09          0.00      0.02    -0.03     0.05 1.00     9355     9702
+bio_14         -0.05      0.06    -0.19     0.01 1.00     2793     7626
+sgp_xgp_y_1    -0.00      0.25    -0.28     0.28 1.00    11289     7949
+sgp_xgp_y_2    -0.01      0.26    -0.32     0.25 1.00    12436     8781
+
+Draws were sampled using sample(hmc). For each parameter, Bulk_ESS
+and Tail_ESS are effective sample size measures, and Rhat is the potential
+scale reduction factor on split chains (at convergence, Rhat = 1).
 ```
 
 rHat < 1.01 is ideal; < 1.05 is acceptable. Both ESS should be greater than 400; increase iterations to achieve this.
@@ -250,21 +172,55 @@ Divergence of 0 is ideal; any divergence is a flag for a possibly misspecified m
 Diagnostics can be accessed from a list, and the stan website has some information on them here, as well as warnings (as may be depicted above) https://mc-stan.org/misc/warnings/
 
 Similar to `elasticSDM`, we also have an area of applicability and other surfaces from CAST.
-```{r plot aoa}
+
+``` r
 plot(sdModel$AOA)
 ```
 
+![plot of chunk plot aoa](bayes-figs/plot-aoa-1.png)
+
 Diagnostics on the model come directly from Stan and brms::. 
-```{r check diagnostics}
+
+``` r
 sdModel$Diagnostics
+$max_Rhat
+[1] 1.004849
+
+$min_BulkESS
+[1] 2131.685
+
+$min_TailESS
+[1] 4453.781
+
+$n_divergent
+[1] 32
 ```
 
 To assess how well the model predicts the suitable habitat for the hold-out sample, the confusion matrix can be obtained from the test and train splits.
 While balanced accuracy for these is generally low, as these models are not intended for prediction, so much as understanding the relationships between environmental variables driving the species distribution, the results show the model was able to learn some important characteristics of the species.
 
-```{r Explore SDM output - Confusion Matrix}
+
+``` r
 knitr::kable(sdModel$ConfusionMatrix$byClass)
 ```
+
+
+
+|                     |         x|
+|:--------------------|---------:|
+|Sensitivity          | 0.5416667|
+|Specificity          | 0.9102564|
+|Pos Pred Value       | 0.6500000|
+|Neg Pred Value       | 0.8658537|
+|Precision            | 0.6500000|
+|Recall               | 0.5416667|
+|F1                   | 0.5909091|
+|Prevalence           | 0.2352941|
+|Detection Rate       | 0.1274510|
+|Detection Prevalence | 0.1960784|
+|Balanced Accuracy    | 0.7259615|
+
+
 
 Observe how the selected model predicts the state of the test data.
 Note that these accuracy results are slightly higher than those from the CV folds.
@@ -278,7 +234,8 @@ Treat the CVStructure output as a more realistic assessment.
 
 The Bayesian SDM is post-processed using the same `PostProcessSDM` function as the elasticSDM workflow.
 
-```{r Threshold the SDM output}
+
+``` r
 threshold_rasts <- PostProcessSDM(
   rast_cont = sdModel$RasterPredictions, 
   test = sdModel$TestData,
@@ -290,15 +247,27 @@ threshold_rasts <- PostProcessSDM(
 knitr::kable(threshold_rasts$Threshold)
 ```
 
+
+
+|           |    kappa| spec_sens| no_omission| prevalence| equal_sens_spec| sensitivity|
+|:----------|--------:|---------:|-----------:|----------:|---------------:|-----------:|
+|thresholds | 0.220913|  0.220913|   0.0510473|  0.2444197|       0.2866278|   0.2444197|
+
+
+
 We can compare the results of applying this function side by side using the function's output.
-```{r Compare Threshold Results}
+
+``` r
 terra::plot(threshold_rasts$FinalRasters)
 ```
+
+![plot of chunk Compare Threshold Results](bayes-figs/Compare-Threshold-Results-1.png)
 
 ### rescale predictor variables
  
 The `bayesianSDM` requires a different function from elasticSDM for creating weighted surfaces, with the suffix `RescaleRasters_bayes`.
-```{r Rescale Predictor Variables}
+
+``` r
 rr <- RescaleRasters_bayes(
   model = sdModel$Model,
   predictors = sdModel$Predictors, 
@@ -310,23 +279,42 @@ rr <- RescaleRasters_bayes(
 terra::plot(rr$RescaledPredictors)
 ```
 
+![plot of chunk Rescale Predictor Variables](bayes-figs/Rescale-Predictor-Variables-1.png)
+
 An optionally returned layer (via `include_uncertainty` = TRUE) depicts areas with greater uncertainty towards the prediction.
-```{r plot coef uncertainty layer}
+
+``` r
 plot(subset(rr$RescaledPredictors, 'coef_uncertainty'))
 ```
 
+![plot of chunk plot coef uncertainty layer](bayes-figs/plot-coef-uncertainty-layer-1.png)
+
 We can also show the variables that contributed the most to the sdm models' predictions, along with their signs.
-```{r Show beta Coefficients from model}
+
+``` r
 knitr::kable(
   rr$BetaCoefficients[ 
     order(abs(rr$BetaCoefficients$Estimate),decreasing = T), 
     ])
 ```
 
+
+
+|   |Variable |   Estimate| Est.Error|       Q2.5|     Q97.5|
+|:--|:--------|----------:|---------:|----------:|---------:|
+|2  |bio_03   | -0.0597135| 0.1015725| -0.3129111| 0.0253125|
+|5  |bio_14   | -0.0481234| 0.0588451| -0.1918073| 0.0109816|
+|1  |bio_02   | -0.0287647| 0.1124815| -0.3225050| 0.0859241|
+|3  |bio_04   | -0.0047051| 0.0048937| -0.0158306| 0.0014900|
+|4  |bio_09   |  0.0041970| 0.0163085| -0.0253077| 0.0466395|
+
+
+
 To delineate putative seed collection zones, we use the `PosteriorCluster` function.
 It will use the raster surfaces of the mean beta coefficient importance.
 
-```{r posterior clustering}
+
+``` r
 current_cluster <- PosteriorCluster(
   model = sdModel$Model,
   predictors = subset(rr$RescaledPredictors, 'coef_uncertainty', negate = TRUE),
@@ -338,32 +326,59 @@ current_cluster <- PosteriorCluster(
   coord_wt = 0.5,
   n_pts = 5000
 )
+Drawing 100 posterior beta samples ...
+Sampling fixed point set from prediction surface ...
+  5000 of 5000 requested points have complete predictor data.
+Computing habitat cost-distance MDS coordinates ...
+Clustering over 100 posterior draws ...
+  Draw 25 / 100
+  Draw 50 / 100
+  Draw 75 / 100
+  Draw 100 / 100
+Computing co-occurrence matrix ...
+Deriving consensus clustering ...
+  Consensus k = 20  [Hartigan = 20 (primary), CH = 4, Gamma = 20].
+Computing top-3 cluster assignments per point ...
+Projecting consensus clusters to raster ...
+Loading required package: lattice
 ```
 
 Using Bayesian posteriors and clustering allows us to identify areas with higher and lower uncertainty in clustering assignments.
 Areas with higher proportions had higher colocation scores than those with lower proportions.
 
-```{r plot stability raster with sample points}
+
+``` r
 plot(current_cluster$SummaryRaster$stability, main = 'Cluster Stability')
 points(current_cluster$SamplePoints, cex = 0.1)
 ```
 
+![plot of chunk plot stability raster with sample points](bayes-figs/plot-stability-raster-with-sample-points-1.png)
+
 As with the other sampling functions, spatial polygons are returned for use with other applications.
 
-```{r show posterior clusters, warning=F,message=F}
+
+``` r
 bmap +
   geom_sf(data = current_cluster$Geometry, aes(fill = factor(ID))) + 
   labs(fill = 'Cluster', title = 'Consensus Clusters')
 ```
 
+![plot of chunk show posterior clusters](bayes-figs/show-posterior-clusters-1.png)
+
 Interested users can see what the second-most and third-most stable clustering scenarios would look like via the following ranks.
 Do note that the renumbering of clusters from NW to SE (left to right, as many language groups read books) has not yet occurred on these rasters, so the numbers differ from the consensus surface.
 
-```{r view top 3 ranks side by side}
+
+``` r
 par(mfrow = c(1, 3))
 plot(as.factor(current_cluster$SummaryRaster$consensus), main = 'Consensus')
 plot(current_cluster$RankRaster$rank2_final, main = '2nd most')
 plot(current_cluster$RankRaster$rank3_final, main = '3rd most')
+```
+
+![plot of chunk view top 3 ranks side by side](bayes-figs/view-top-3-ranks-side-by-side-1.png)
+
+``` r
 par(mfrow = c(1,1))
 ```
 
@@ -371,7 +386,8 @@ par(mfrow = c(1,1))
 
 writeSDMresults can also be used to save most of the core SDM output from the Bayesian workflow.
 
-```{r Save SDM results, eval = F}
+
+``` r
 bp <- '~/Documents/assoRted/StrategizingGermplasmCollections'
 
 writeSDMresults(
@@ -391,7 +407,8 @@ list.files( file.path(bp, 'results', 'SDM'), recursive = TRUE )
 
 Here we use the predictive provenance approach for future time climate scenarios. 
 
-```{r projected clusters into future time point, message = F}
+
+``` r
 future_rescaled <- projectClustersBayes(
   bSDM_object = sdModel,
   posterior_clusters = current_cluster,
@@ -400,10 +417,48 @@ future_rescaled <- projectClustersBayes(
   threshold_rasts = threshold_rasts,
   planar_proj = "epsg:5070",
 )
+Warning: [spatSample] fewer cells returned than requested
+```
+
+![plot of chunk projected clusters into future time point](bayes-figs/projected-clusters-into-future-time-point-1.png)
+
+```
+*** : The Hubert index is a graphical method of determining the number of clusters.
+                In the plot of Hubert index, we seek a significant knee that corresponds to a 
+                significant increase of the value of the measure i.e the significant peak in Hubert
+                index second differences plot. 
+ 
+```
+
+![plot of chunk projected clusters into future time point](bayes-figs/projected-clusters-into-future-time-point-2.png)
+
+```
+*** : The D index is a graphical method of determining the number of clusters. 
+                In the plot of D index, we seek a significant knee (the significant peak in Dindex
+                second differences plot) that corresponds to a significant increase of the value of
+                the measure. 
+ 
+******************************************************************* 
+* Among all indices:                                                
+* 4 proposed 2 as the best number of clusters 
+* 4 proposed 3 as the best number of clusters 
+* 10 proposed 4 as the best number of clusters 
+* 1 proposed 16 as the best number of clusters 
+* 1 proposed 18 as the best number of clusters 
+* 3 proposed 20 as the best number of clusters 
+
+                   ***** Conclusion *****                            
+ 
+* According to the majority rule, the best number of clusters is  4 
+ 
+ 
+******************************************************************* 
+Warning: [spatSample] not all classes have 50 cells
 ```
 
 We visualize the results for the current and future scenarios below. 
-```{r, plot predictive provenance, message=F}
+
+``` r
 
 nCl = seq(max(future_rescaled$Geometry$ID))
 full_pal = c(
@@ -431,12 +486,11 @@ bmap +
     ) + 
   scale_fill_manual(values = cus_pal) + 
   labs(title = 'Future', fill = 'Cluster')
-
 ```
 
-```{r clean, echo=F}
-rm(nCl, cus_pal)
-```
+![plot of chunk plot predictive provenance](bayes-figs/plot-predictive-provenance-1.png)
+
+
 
 ### wrapping up 
 
@@ -444,9 +498,7 @@ While the Bayesian hierarchical GLM does not produce excellent predictions of su
   1) It can incorporate spatial smoothers (splines) from mcgv to reduce the effects of spatial autocorrelation on model parameter estimates.
   2) It provides uncertainty around the contribution of each selected predictor (i.e. many predictors can be weighed differently to get similar results).
 
-```{r Clean up SDM variables, warning=FALSE, echo = FALSE}
-rm(rr, files, bio_future, bio_current, bmap, bbox, bb, current_cluster, threshold_rasts)
-```
+
 
 ## bonus - model evaluation
 
@@ -461,13 +513,12 @@ In this section we briefly showcase a variety of model evaluation frameworks for
 As this package essentially runs automated modelling processes, nearly all models *could* be improved upon manually by an analyst. 
 However, given the scale of the biodiversity crisis, automated approaches are neccessary. 
 
-```{r dark theme, echo = F}
-update_geom_defaults("line", list(colour = "#dce3f0"))
-```
+
 
 The following three plots all come directly from brms and versions for checking the posteriors predictions. 
 
-```{r pp checks 1, message = F}
+
+``` r
 brms::pp_check(sdModel$Model, ndraws = 10) + 
   labs(title = 'stuff') + 
   theme_navy() +
@@ -478,7 +529,10 @@ brms::pp_check(sdModel$Model, ndraws = 10) +
   ) 
 ```
 
-```{r pp checks 2, message = F}
+![plot of chunk pp checks 1](bayes-figs/pp-checks-1-1.png)
+
+
+``` r
 brms::pp_check(sdModel$Model, type = "bars", ndraws = 10) + 
   labs(title = 'more') + 
   theme_navy() +
@@ -489,7 +543,10 @@ brms::pp_check(sdModel$Model, type = "bars", ndraws = 10) +
   ) 
 ```
 
-```{r pp checks 3, message = F}
+![plot of chunk pp checks 2](bayes-figs/pp-checks-2-1.png)
+
+
+``` r
 brms::pp_check(sdModel$Model, type = "stat", stat = "mean") + 
   labs(title = 'more') + 
   theme_navy()  +
@@ -500,10 +557,13 @@ brms::pp_check(sdModel$Model, type = "stat", stat = "mean") +
   ) 
 ```
 
+![plot of chunk pp checks 3](bayes-figs/pp-checks-3-1.png)
+
 Areas of probability that the model has more difficulty predicting can also be visualized, using the method below. 
 When the line deviates from the diagonal axis, it indicates a range of values they model is being overly or underconfident about assigning. 
 
-```{r posterior predicted probabilities,warning=F,message=F}
+
+``` r
 loo_probs <- tibble(
   pred_prob = brms::loo_epred(sdModel$Model, moment_match = TRUE)[, 1],
   observed  = factor(sdModel$TrainData$occurrence)
@@ -515,7 +575,8 @@ pred_probs <- sdModel$TrainData |>
   summarise(prob = mean(.epred), .groups = "drop")
 ```
 
-```{r, plot loo predicted probabilities}
+
+``` r
 loo_probs |>
   mutate(bin = cut(pred_prob, breaks = 10)) |>
   group_by(bin) |>
@@ -535,9 +596,12 @@ loo_probs |>
   theme_navy()
 ```
 
+![plot of chunk plot loo predicted probabilities](bayes-figs/plot-loo-predicted-probabilities-1.png)
+
 Bayesian methods allow for a posterior AUC distribution, these complement a mean point approach. 
 
-```{r auc plot, message = F, warning = F}
+
+``` r
 pred_probs |>
   group_by(.draw) |>
   summarise(
@@ -559,10 +623,13 @@ pred_probs |>
   theme_navy()
 ```
 
+![plot of chunk auc plot](bayes-figs/auc-plot-1.png)
+
 A simple receiver operator curve based on the LOO validation can be computed. 
 These show the tradeoff in sensitivity and specificity across the models range. 
 
-```{r loo roc plot}
+
+``` r
 update_geom_defaults("line",   list(colour = "#dce3f0"))
 roc(loo_probs$observed, loo_probs$pred_prob) |>
   ggroc() +
@@ -573,13 +640,18 @@ roc(loo_probs$observed, loo_probs$pred_prob) |>
     caption  = "The curve shows the tradeoff between true positive and false positive rates\nacross all classification thresholds.\nCurves closer to the top-left corner indicate strong out-of-sample discrimination."
   ) + 
   theme_navy()
+Setting levels: control = 0, case = 1
+Setting direction: controls < cases
 ```
+
+![plot of chunk loo roc plot](bayes-figs/loo-roc-plot-1.png)
 
 The ability for the model to discrimate between categorical classes, such as from a bernoulli model, can be visualized as well. 
 In the following plot perfectly separated densities would indicate a model with perfect discrimination. 
 The plot below will roughly tie into the ideas behind the threshold metrics used in `PostProcessSDM`. 
 
-```{r loo predicted probs by class}
+
+``` r
 loo_probs |>
   ggplot(aes(x = pred_prob, fill = observed)) +
   stat_halfeye(alpha = 0.6) +
@@ -593,9 +665,12 @@ loo_probs |>
     )
 ```
 
+![plot of chunk loo predicted probs by class](bayes-figs/loo-predicted-probs-by-class-1.png)
+
 We can also check model residuals after transformation to determine if assumptions of indepdenence of individual errors are violated using DHARMa. 
 
-```{r qqplot from dharma}
+
+``` r
 sims <- brms::posterior_predict(sdModel$Model, ndraws = 500)
 
 dharma_res <- createDHARMa(
@@ -607,9 +682,12 @@ dharma_res <- createDHARMa(
 plot(dharma_res)# QQ + residuals vs fitted
 ```
 
+![plot of chunk qqplot from dharma](bayes-figs/qqplot-from-dharma-1.png)
+
 We can see the simulated posterior effect of each predictor on the models outcome. 
 
-```{r posterior distribution per predictor}
+
+``` r
 spr_draw <- sdModel$Model |>
   spread_draws(`b_.*`, regex = TRUE) |>
   select(starts_with('b_bio')) 
@@ -628,10 +706,13 @@ spr_draw |>
   )
 ```
 
+![plot of chunk posterior distribution per predictor](bayes-figs/posterior-distribution-per-predictor-1.png)
+
 The posterior distribution of each predictor is shown above. 
 The widths show the uncertainty around the effect of each variable on the species distribution. 
 
-```{r standardised posterior effects plot, warning = F}
+
+``` r
 spr_draw |>
   mutate(across(everything(), scale)) |>
   pivot_longer(
@@ -654,9 +735,12 @@ spr_draw |>
   theme_navy() 
 ```
 
+![plot of chunk standardised posterior effects plot](bayes-figs/standardised-posterior-effects-plot-1.png)
+
 Variables with tighter density of predictions, and further from 0, have the largest effects on the outcome in the model. 
 
-```{r marginal effects plot, warnings = F}
+
+``` r
 plots <- purrr::map(
   gsub("^b_", '', colnames(spr_draw) ), ~
   marginaleffects::plot_predictions(sdModel$Model, condition = .x) +
@@ -668,6 +752,9 @@ plots <- purrr::map(
     ggplot2::update_geom_defaults("ribbon", list(fill = "#8b2635")) +
     ggplot2::update_geom_defaults("line", list(colour = "white"))
 ) 
+Warning: The training data could not be extracted reliably from the model object. Column types, factor levels, or values may have been coerced or altered. It is safer to use `set_modeldata(model, data)` to attach the training data explicitly. Original warning from `insight::get_data()`: Could not recover model data from environment. Please make sure your
+  data is available in your workspace.
+  Trying to retrieve data from the model frame now. This warning appears once per session.
 
 patchwork::wrap_plots(plots, ncol = 1) + 
   plot_annotation(
@@ -681,10 +768,18 @@ patchwork::wrap_plots(plots, ncol = 1) +
     plot.subtitle   = element_text(colour = "#dce3f0", size = rel(1.1)),
     plot.caption   = element_text(colour = "#dce3f0", size = rel(1))
   ))
+Warning: Using alpha for a discrete variable is not advised.
+Warning: Using alpha for a discrete variable is not advised.
+Using alpha for a discrete variable is not advised.
+Using alpha for a discrete variable is not advised.
+Using alpha for a discrete variable is not advised.
+```
+
+![plot of chunk marginal effects plot](bayes-figs/marginal-effects-plot-1.png)
+
+``` r
 
 update_geom_defaults("line", list(colour = "black"))
 ```
 
-```{r, eval=F, echo=F}
-rm(theme_navy, spr_draw, sdModel, plots, sims, dharma_res, loo_probs,pred_probs)
-```
+

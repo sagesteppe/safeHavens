@@ -13,3 +13,5 @@ robots.txt
 .cmdstan_version
 .claude/
 ^vignettes/articles$
+^vignettes/.*\.orig$
+^vignettes/precompute\.R$
