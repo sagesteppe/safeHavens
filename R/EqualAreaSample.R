@@ -129,7 +129,7 @@ EqualAreaSample <- function(
 VoronoiSamplerEAS <- function(x, kmeans_centers, reps, pts, n, planar_proj) {
   # determine which portions of the STZ are likely to be populated by converting
   # the sdm output to vectors and masking the STZ to this area.
-  pts_n <- sf::st_sample(x, size = pts, type = 'regular', by_polygon = F)
+  pts_n <- sf::st_sample(x, size = pts, type = 'regular', by_polygon = FALSE)
 
   kmeans_res <- stats::kmeans(sf::st_coordinates(pts_n), centers = n)
   pts_n$ID <- kmeans_res$cluster
