@@ -164,11 +164,12 @@ bayesianSDM(
 
 - warmup:
 
-  Integer. Warmup iterations per chain. Defaults to `1000`.
+  Integer. Warmup iterations per chain; must be less than `iter`.
+  Defaults to `2000`.
 
 - cores:
 
-  Integer. Parallel cores. Defaults to 4.
+  Integer. Parallel cores. Defaults to 8.
 
 - k:
 
@@ -187,7 +188,7 @@ bayesianSDM(
 
 - fact:
 
-  Numeric, default 2.0. Factor to multiple the number of occurrence
+  Numeric, default 3. Factor to multiple the number of occurrence
   records by to generate the number of background (absence) points. \#'
 
 - loo_subsample_n:
@@ -309,7 +310,8 @@ result <- bayesianSDM(
   pca_axes          = 5,
   prior_type        = "horseshoe",
   chains            = 4,
-  iter              = 2000
+  iter              = 2000,
+  warmup            = 1000
 )
 
 terra::plot(result$RasterPredictions)

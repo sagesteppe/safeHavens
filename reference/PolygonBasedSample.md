@@ -88,8 +88,16 @@ Available methods for zone selection:
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-library(tidyverse)
+library(dplyr)
+#> 
+#> Attaching package: ‘dplyr’
+#> The following objects are masked from ‘package:stats’:
+#> 
+#>     filter, lag
+#> The following objects are masked from ‘package:base’:
+#> 
+#>     intersect, setdiff, setequal, union
+library(ggplot2)
 
 sr_mat <- rbind(
   c(0,0), c(10,0), c(10,10), c(0,10), c(0,0)
@@ -116,6 +124,7 @@ zone_polys = data.frame(
   dplyr::mutate(pstz_key = sample(LETTERS[1:7], size = 10, replace = T)) |>
   dplyr::rename('geometry' = x) |>
   sf::st_crop(x)
+#> Warning: attribute variables are assumed to be spatially constant throughout all geometries
 
 bp <- ggplot2::ggplot(x) +
   ggplot2::geom_sf(fill = NA, lwd = 2) +
@@ -123,6 +132,7 @@ bp <- ggplot2::ggplot(x) +
 
 bp +
   ggplot2::geom_sf_label(data = zone_polys, ggplot2::aes(label = pstz_key))
+
 
 ######################################################################
 # example #1: request same numer of samples as zones - all zones returned.
@@ -136,7 +146,8 @@ bp +
 
 bp +
   geom_sf(data = res1, alpha = 0.9) +
-  geom_sf_label(data = pstz,aes(label = pstz_key))
+  geom_sf_label(data = zone_polys, aes(label = pstz_key))
+
 
 ## note that we get the largest polygon from EACH group to sample from.
 
@@ -153,10 +164,18 @@ res2 |>
   sf::st_drop_geometry() |>
   arrange(-total_area)|>
   knitr::kable()
+#> 
+#> 
+#> |pstz_key | id| allocation| poly_area| total_area|
+#> |:--------|--:|----------:|---------:|----------:|
+#> |E        |  1|          1|  23.18980|   23.18980|
+#> |F        |  1|          1|  20.71452|   20.71452|
+#> |B        |  1|          1|  15.27980|   15.27980|
 
 bp + # picks, the three largest
   geom_sf(data = res2, alpha = 0.9) +
   geom_sf_label(data = zone_polys, aes(label = pstz_key))
+
 
 #######################################################################
 # Example #3: request fewer samples than zones -> subset by method - choosing smallest by area
@@ -169,12 +188,20 @@ res3 |>
   sf::st_drop_geometry() |>
   arrange(total_area) |>
   knitr::kable()
+#> 
+#> 
+#> |pstz_key | id| allocation| poly_area| total_area|
+#> |:--------|--:|----------:|---------:|----------:|
+#> |B        |  1|          1|  15.27980|   15.27980|
+#> |F        |  1|          1|  20.71452|   20.71452|
+#> |E        |  1|          1|  23.18980|   23.18980|
 
 ## returns the largest polygon (poly_area) within the `pstz_key` group, ranked by (total_area)
 
 bp + # picks, the n smallest - too small to see sometimes
   geom_sf(data = filter(res3, allocation == 0), alpha = 0.9) +
   geom_sf_label(data = zone_polys, aes(label = pstz_key))
+
 
 ####################################################################
 # Example #4: request more samples than zones -> allocate extras to Largest pSTZs
@@ -191,11 +218,21 @@ res4 |>
   sf::st_drop_geometry() |>
   arrange(-total_area) |>
   knitr::kable()
+#> 
+#> 
+#> |pstz_key | total_area| Total_Allocation|
+#> |:--------|----------:|----------------:|
+#> |B        |  27.550127|                3|
+#> |E        |  25.258010|                3|
+#> |F        |  20.714523|                2|
+#> |D        |  19.217543|                2|
+#> |A        |   7.259798|                2|
 
 bp +
   theme(legend.position = 'none') +
   geom_sf(data = res4, aes(fill = as.factor(allocation))) +
   geom_sf_label(data = res4, aes(label = allocation))
+
 
 ####################################################################
 # Example #5: request more samples than zones -> allocate extras to pSTZs with most polygons
@@ -208,5 +245,13 @@ res5 |>
   sf::st_drop_geometry() |>
   arrange(-Count) |>
   knitr::kable()
-} # }
+#> 
+#> 
+#> |pstz_key | Count| Total_Allocation|
+#> |:--------|-----:|----------------:|
+#> |B        |     4|                2|
+#> |E        |     2|                2|
+#> |A        |     1|                2|
+#> |D        |     1|                2|
+#> |F        |     1|                2|
 ```

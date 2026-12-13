@@ -92,7 +92,6 @@ for classifying the test data for the confusion matrix.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
 
  x <- read.csv(file.path(system.file(package="dismo"), 'ex', 'bradypus.csv'))
  x <- x[,c('lon', 'lat')]
@@ -107,7 +106,9 @@ sdModel <- elasticSDM(
    x = x, predictors = predictors, quantile_v = 0.025,
    planar_projection =
      '+proj=laea +lon_0=-421.171875 +lat_0=-16.8672134 +datum=WGS84 +units=m +no_defs')
+#> Warning: [as.polygons] only the first layer is polygonized when 'dissolve=TRUE'
+#> variable are not weighted. see ?aoa
+#> Progress cannot be visualized for parallel computation.
 
  terra::plot(sdModel$RasterPredictions)
-} # }
 ```

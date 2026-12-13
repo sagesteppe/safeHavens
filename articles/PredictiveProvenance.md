@@ -128,7 +128,7 @@ but this would take too long for the vignette.
 ``` r
 # Download WorldClim bioclim at ~10 km
 bio_current <- worldclim_global(var="bioc", res=2.5)
-Cached as: /tmp/RtmpNl2gVK/climate/wc2.1_2.5m//wc2.1_2.5m_bio.zip
+Cached as: /tmp/RtmpjtbcbQ/climate/wc2.1_2.5m//wc2.1_2.5m_bio.zip
 bio_future <- cmip6_world(
   model = "CNRM-CM6-1", ## modelling method
   ssp   = "245", ## "Middle of the Road" scenario
@@ -136,7 +136,7 @@ bio_future <- cmip6_world(
   var   = "bioc", # just use the bioclim variables
   res   = 2.5
 )
-Cached as: /tmp/RtmpNl2gVK/climate/wc2.1_2.5m//wc2.1_2.5m_bioc_CNRM-CM6-1_ssp245_2041-2060.tif
+Cached as: /tmp/RtmpjtbcbQ/climate/wc2.1_2.5m//wc2.1_2.5m_bioc_CNRM-CM6-1_ssp245_2041-2060.tif
 
 # Crop to domain - use a large BB to accomodate range shift
 # under future time points. 
@@ -233,6 +233,7 @@ eSDM_model <- elasticSDM(
     planar_projection = 5070, 
     PCNM = FALSE ## set to FALSE for this workstream!!!!!
     )
+Warning: [as.polygons] only the first layer is polygonized when 'dissolve=TRUE'
 ```
 
 We will use the eSDM_model function for this workstream; however, it is
@@ -252,10 +253,10 @@ knitr::kable(eSDM_model$ConfusionMatrix$byClass[
 
 |                   |         x |
 |:------------------|----------:|
-| Sensitivity       | 0.9615385 |
+| Sensitivity       | 0.8000000 |
 | Specificity       | 0.6923077 |
-| Recall            | 0.9615385 |
-| Balanced Accuracy | 0.8269231 |
+| Recall            | 0.8000000 |
+| Balanced Accuracy | 0.7461538 |
 
 ``` r
 
@@ -357,7 +358,7 @@ knitr::kable(threshold_rasts$Threshold$equal_sens_spec)
 
 |         x |
 |----------:|
-| 0.6162985 |
+| 0.5587411 |
 
 ``` r
 
@@ -449,12 +450,10 @@ future_clusts <- projectClusters(
      
     ******************************************************************* 
     * Among all indices:                                                
-    * 1 proposed 2 as the best number of clusters 
     * 16 proposed 3 as the best number of clusters 
-    * 3 proposed 4 as the best number of clusters 
-    * 1 proposed 10 as the best number of clusters 
-    * 1 proposed 19 as the best number of clusters 
-    * 1 proposed 20 as the best number of clusters 
+    * 1 proposed 8 as the best number of clusters 
+    * 1 proposed 13 as the best number of clusters 
+    * 2 proposed 20 as the best number of clusters 
 
                        ***** Conclusion *****                            
      
@@ -519,8 +518,9 @@ knitr::kable(future_clusts$novel_similarity)
 
 | novel_cluster_id | nearest_existing_id | avg_silhouette_width |
 |-----------------:|--------------------:|---------------------:|
-|               11 |                   5 |            0.4864734 |
-|               12 |                   3 |            0.3681229 |
+|                7 |                   5 |            0.6484203 |
+|                8 |                   5 |            0.4526463 |
+|                9 |                   6 |            0.6565789 |
 
 It is from these groups that we are most likely to collect germplasm
 relevant to the future scenarios.
@@ -530,32 +530,16 @@ the scenarios.
 
 ``` r
 future_clusts$changes
-   cluster_id current_area_km2 future_area_km2 area_change_pct
-1           1        5391.0984       4803.1331       -10.90622
-2           2         631.2362        945.9330        49.85405
-3           3       64079.0045      78281.8787        22.16463
-4           4       57903.1260      41211.1558       -28.82741
-5           5        9332.0595      31687.7516       239.55797
-6           6        9059.0925      41998.2457       363.60323
-7           7       53638.0165        353.5715       -99.34082
-8           8       48554.0061       4436.8433       -90.86204
-9           9        7864.8618       9585.4532        21.87694
-10         10        1450.1372        692.1030       -52.27328
-11         11           0.0000       4174.1658              NA
-12         12           0.0000       7062.7577              NA
-   centroid_shift_km
-1          276.90811
-2           10.05054
-3          399.87854
-4          668.67220
-5          383.06873
-6          283.93753
-7          319.77316
-8          859.06211
-9          450.05435
-10         453.36474
-11                NA
-12                NA
+  cluster_id current_area_km2 future_area_km2 area_change_pct centroid_shift_km
+1          1        57033.044       1682.5026       -97.04995         1074.2915
+2          2        84005.596      30775.5126       -63.36493          448.7036
+3          3       127441.471      20705.7535       -83.75273          705.4388
+4          4        15559.119          0.0000      -100.00000                NA
+5          5         3940.961     111330.4101      2724.95579          469.7028
+6          6         1859.588      10189.5704       447.94782          453.2907
+7          7            0.000       3449.1202              NA                NA
+8          8            0.000       3089.3584              NA                NA
+9          9            0.000        765.7422              NA                NA
 ```
 
 ## Conclusion

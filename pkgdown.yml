@@ -1,9 +1,10 @@
 pandoc: 3.8.3
-pkgdown: 2.2.0
+pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   About: About.html
   BayesianApproaches: BayesianApproaches.html
+  articles/FunctionOverview: FunctionOverview.html
   GettingStarted: GettingStarted.html
   IsolationByResistance: IsolationByResistance.html
   PolygonBasedSamples: PolygonBasedSamples.html
@@ -11,7 +12,7 @@ articles:
   RareSpecies: RareSpecies.html
   SpeciesDistributionModels: SpeciesDistributionModels.html
   WorkedExample: WorkedExample.html
-last_built: 2026-07-03T22:13Z
+last_built: 2026-12-13T18:18Z
 urls:
   reference: https://sagesteppe.github.io/safeHavens/reference
   article: https://sagesteppe.github.io/safeHavens/articles

@@ -9,6 +9,11 @@ Background, installation, usage, and sampling schemas
   A package for germplasm curators to identify regions to sample
   material from.
 
+- [Function
+  overview](https://sagesteppe.github.io/safeHavens/articles/FunctionOverview.md):
+
+  An interactive map of how the functions in safeHavens fit together.
+
 - [Getting
   Started](https://sagesteppe.github.io/safeHavens/articles/GettingStarted.md):
 

@@ -141,7 +141,7 @@ The brms:: model summary can be accessed from the sdModel list.
 sdModel$Model
 Warning: There were 32 divergent transitions after warmup. Increasing
 adapt_delta above 0.99 may help. See
-http://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
+https://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
  Family: bernoulli 
   Links: mu = logit 
 Formula: occurrence ~ bio_02 + bio_03 + bio_04 + bio_09 + bio_14 + s(gp_x, gp_y, bs = "gp", k = 50) 
@@ -791,6 +791,9 @@ plots <- purrr::map(
     ggplot2::update_geom_defaults("ribbon", list(fill = "#8b2635")) +
     ggplot2::update_geom_defaults("line", list(colour = "white"))
 ) 
+Warning: The training data could not be extracted reliably from the model object. Column types, factor levels, or values may have been coerced or altered. It is safer to use `set_modeldata(model, data)` to attach the training data explicitly. Original warning from `insight::get_data()`: Could not recover model data from environment. Please make sure your
+  data is available in your workspace.
+  Trying to retrieve data from the model frame now. This warning appears once per session.
 
 patchwork::wrap_plots(plots, ncol = 1) + 
   plot_annotation(
@@ -805,7 +808,7 @@ patchwork::wrap_plots(plots, ncol = 1) +
     plot.caption   = element_text(colour = "#dce3f0", size = rel(1))
   ))
 Warning:  [1m [22mUsing alpha for a discrete variable is not advised.
- [1m [22mUsing alpha for a discrete variable is not advised.
+Warning:  [1m [22mUsing alpha for a discrete variable is not advised.
  [1m [22mUsing alpha for a discrete variable is not advised.
  [1m [22mUsing alpha for a discrete variable is not advised.
  [1m [22mUsing alpha for a discrete variable is not advised.

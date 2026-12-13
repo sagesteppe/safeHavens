@@ -55,7 +55,7 @@ cymu <- rgbif::occ_search(scientificName = "Vesper multinervatus", limit = 1000)
 table( cymu[['data']]['geodeticDatum']) 
 geodeticDatum
 WGS84 
-  737 
+  756 
 
 ## subset the data to relevant columns 
 cymu_cols <- cymu[['data']][,cols]

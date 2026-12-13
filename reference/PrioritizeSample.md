@@ -80,13 +80,16 @@ prioritization zones.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
 nc <- sf::st_read(system.file("shape/nc.shp", package="sf"), quiet = TRUE) |>
   dplyr::select(NAME) |>
   sf::st_transform(5070) # should be in planar coordinate system.
 
 set.seed(1)
 zones <- EqualAreaSample(nc, n = 20, pts = 1000, planar_proj = 32617, reps = 100)
+#> Warning: did not converge in 10 iterations
+#> Warning: did not converge in 10 iterations
+#> Warning: did not converge in 10 iterations
+#> Warning: did not converge in 10 iterations
 
 # the function requires an input sampling strategy to create the prioritization areas
 ps <- PrioritizeSample(zones$Geometry, n_breaks = 3, metric = 'energy')
@@ -98,6 +101,7 @@ ggplot2::ggplot() +
   ggplot2::labs(fill = 'Within Zone Priority:', title = 'Focal areas to center sampling within') +
   ggplot2::theme(legend.position= 'bottom')
 
+
 ps[['Geometry']] |> ### to visualize without the priority zones within.
   dplyr::group_by(SampleOrder) |>
   dplyr::summarize(geometry = sf::st_union(geometry)) |>
@@ -108,5 +112,4 @@ ps[['Geometry']] |> ### to visualize without the priority zones within.
   ggplot2::labs(fill = 'Sample Order', title = 'Priority guidance for sampling order') +
   ggplot2::theme_void() +
   ggplot2::theme(legend.position= 'bottom')
-} # }
 ```

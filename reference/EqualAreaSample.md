@@ -79,10 +79,8 @@ system.time(
 #> Warning: did not converge in 10 iterations
 #> Warning: did not converge in 10 iterations
 #> Warning: did not converge in 10 iterations
-#> Warning: did not converge in 10 iterations
-#> Warning: did not converge in 10 iterations
 #>    user  system elapsed 
-#>   5.227   0.036   5.266 
+#>   3.208   0.030   3.238 
 
 plot(nc, main = 'Counties of North Carolina')
 
@@ -90,10 +88,10 @@ plot(zones$Geometry, main = 'Clusters')
 
 zones$SummaryData
 #>                  Metric       Value
-#> 1     variance.observed  9507223610
-#> 2        quantile.0.001  9565302650
-#> 3             lwr.95.CI  9507223610
-#> 4             upr.95.CI 10692510134
+#> 1     variance.observed  8735699925
+#> 2        quantile.0.001  8846576932
+#> 3             lwr.95.CI  8735699925
+#> 4             upr.95.CI 10998496001
 #> 5    Voronoi.reps.asked          50
 #> 6 Voronoi.reps.received          50
 #> 7               BS.reps        9999
