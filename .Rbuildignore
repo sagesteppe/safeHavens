@@ -12,3 +12,4 @@ robots.txt
 .covr.yml
 .cmdstan_version
 .claude/
+^vignettes/articles$

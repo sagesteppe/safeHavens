@@ -33,14 +33,14 @@ for each individual taxon they hope to process.
 
 ## Installation
 
-`safeHavens` is available only on github. It can be installed using
+`safeHavens` is available only on GitHub. It can be installed using
 `remotes` or `devtools`
 
     install.packages('remotes') 
     remotes::install_github('sagesteppe/safeHavens')
 
 Once installed it can be attached for use like any other package from
-github or CRAN
+GitHub or CRAN
 
     library(safeHavens)
 
@@ -51,23 +51,26 @@ sampling schemes.
 
 ### Available Sampling Schemes
 
-The following table shows the eight sampling approaches available in
+The following table shows the nine sampling approaches available in
 safeHavens, with their computational complexity (Comp.) and
 environmental data complexity5 (Envi.): L = Low, M = Medium, H = High.
 
-| Function                   | Description                             | Comp. | Envi. |
-| -------------------------- | --------------------------------------- | ----- | ----- |
-| `PointBasedSample`         | Creates points to make grids over area  | L     | L     |
-| `EqualAreaSample`          | Breaks area into similar size pieces    | L     | L     |
-| `OpportunisticSample`      | Using PBS with existing records         | L     | L     |
-| `IBDBasedSample`           | Breaks species range into clusters      | H     | L     |
-| `IBRSurface`               | Breaks species range into clusters      | H     | M     |
-| `PolygonBasedSample`       | Using existing ecoregions or STZs       | L     | H     |
-| `EnvironmentalBasedSample` | Uses correlations from SDM to sample    | H     | H     |
-| `KMedoidsBasedSample`      | For rare species with known occurrences | M     | M     |
-| `PosteriorCluster`         | Uses posteriors from an SDM to cluster  | H     | H     |
+| Function | Description | Comp. | Envi. |
+|----|----|----|----|
+| `PointBasedSample` | Creates points to make grids over area | L | L |
+| `EqualAreaSample` | Breaks area into similar size pieces | L | L |
+| `OpportunisticSample` | Using PBS with existing records | L | L |
+| `IBDBasedSample` | Breaks species range into clusters | H | L |
+| `IBRSurface` | Breaks species range into clusters | H | M |
+| `PolygonBasedSample` | Using existing ecoregions or STZs | L | H |
+| `EnvironmentalBasedSample` | Uses correlations from SDM to sample | H | H |
+| `KMedoidsBasedSample` | For rare species with known occurrences | M | M |
+| `PosteriorCluster` | Uses posteriors from an SDM to cluster | H | H |
 
-An overview of the functionality in the package is below.
+An overview of the functionality in the package is below. An interactive
+version, where each function links to its documentation, is on the
+[package
+website](https://sagesteppe.github.io/safeHavens/articles/FunctionOverview.html).
 
 ``` mermaid
 %%{init: {'theme':'dark', 'themeVariables': { 
@@ -98,10 +101,10 @@ H --> V[populationResistance]
 V --> W[IBRSurface]
 W -.-> M[PolygonBasedSample]
 M --> N
-J --> O{postProcessSDM}
+J --> O{PostProcessSDM}
 K --> O
-O --> P{RescaleRaster}
-O --> S{RescaleRasterBayes}
+O --> P{RescaleRasters}
+O --> S{RescaleRasters_bayes}
 P --> Q(EnvironmentalBasedSample)
 Q --> R[PredictiveProvenance]
 Q -.-> M

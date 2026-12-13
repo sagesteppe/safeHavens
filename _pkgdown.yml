@@ -63,6 +63,25 @@ template:
       <meta property="og:type" content="website">
       <link rel="canonical" href="https://sagesteppe.github.io/safeHavens/">
 
+      <!-- Mermaid diagrams (function overview article and README flowchart) -->
+      <style>
+        pre.mermaid { background: none; border: 0; text-align: center; overflow-x: auto; }
+        pre.mermaid .clickable { cursor: pointer; }
+        .row:has(pre.mermaid.sh-wide) > main { flex: 0 0 100%; max-width: 100%; }
+        .row:has(pre.mermaid.sh-wide) > aside { display: none; }
+        .sh-swatch { display: inline-block; width: 1.5em; height: 1em; border-radius: 3px; vertical-align: middle; }
+      </style>
+      <script type="module">
+        import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+        // pkgdown renders ```mermaid blocks as <pre class="mermaid"><code>...</code></pre>;
+        // unwrap the <code> and drop the README's GitHub dark-theme init so it suits the light site.
+        document.querySelectorAll("pre.mermaid > code").forEach(function (code) {
+          code.parentElement.textContent = code.textContent.replace(/%%\{init[\s\S]*?\}%%/, "");
+        });
+        mermaid.initialize({ startOnLoad: false, theme: "base", securityLevel: "loose" });
+        await mermaid.run({ querySelector: "pre.mermaid" });
+      </script>
+
 reference:
 - title: Sampling
   desc: User facing functions for implementing the sampling schemes
@@ -106,11 +125,21 @@ reference:
   - greatCircleDistance
   - split_cols
 
+navbar:
+  structure:
+    left: [intro, reference, articles, diagram, tutorials, news]
+  components:
+    diagram:
+      text: Function overview
+      icon: fa-sitemap
+      href: articles/FunctionOverview.html
+
 articles:
   - title: "About the package and getting started"
     desc: "Background, installation, usage, and sampling schemas"
     contents:
     - About
+    - articles/FunctionOverview
     - GettingStarted
     - IsolationByResistance
     - SpeciesDistributionModels
