@@ -128,6 +128,8 @@
 
     
     
+<!-- BayesianApproaches.Rmd is generated from BayesianApproaches.Rmd.orig.
+     Edit the .orig file, then run `Rscript vignettes/precompute.R`. -->
 <div class="section level2">
 <h2 id="species-distribution-modelling">Species Distribution Modelling<a class="anchor" aria-label="anchor" href="#species-distribution-modelling"></a>
 </h2>
@@ -187,7 +189,9 @@ discussed in the sections above.</p>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://xrobin.github.io/pROC/" class="external-link">pROC</a></span><span class="op">)</span> <span class="co">## for AUC and ROC curve plots</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://florianhartig.github.io/DHARMa/" class="external-link">DHARMa</a></span><span class="op">)</span> <span class="co">## model resiudals</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://mjskay.github.io/tidybayes/" class="external-link">tidybayes</a></span><span class="op">)</span> <span class="co">## various posterior plots</span></span></code></pre></div>
-<p><img src="BayesianApproaches_files/figure-html/prep%20basemap-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="bayes-figs/prep-basemap-1.png" alt="plot of chunk prep basemap"><div class="figcaption">plot of chunk prep basemap</div>
+</div>
 </div>
 </div>
 <div class="section level3">
@@ -246,14 +250,17 @@ interpretability of the model’s parameters.</p>
 <span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">sdModel</span><span class="op">$</span><span class="va">RasterPredictions_sd</span>, main <span class="op">=</span> <span class="st">'sd prediction'</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rspatial.github.io/terra/reference/lines.html" class="external-link">points</a></span><span class="op">(</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/vect.html" class="external-link">vect</a></span><span class="op">(</span><span class="va">sdm_td</span><span class="op">[</span><span class="va">sdm_td</span><span class="op">$</span><span class="va">occurrence</span><span class="op">==</span><span class="fl">1</span>,<span class="op">]</span><span class="op">)</span>,col <span class="op">=</span> <span class="st">'black'</span>, cex <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rspatial.github.io/terra/reference/lines.html" class="external-link">points</a></span><span class="op">(</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/vect.html" class="external-link">vect</a></span><span class="op">(</span><span class="va">sdm_td</span><span class="op">[</span><span class="va">sdm_td</span><span class="op">$</span><span class="va">occurrence</span><span class="op">==</span><span class="fl">0</span>,<span class="op">]</span><span class="op">)</span>,col <span class="op">=</span> <span class="st">'red'</span>, cex <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span></code></pre></div>
-<p><img src="BayesianApproaches_files/figure-html/Explore%20SDM%20output%20-%20Different%20alpha-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="bayes-figs/Explore-SDM-output---Different-alpha-1.png" alt="plot of chunk Explore SDM output - Different alpha"><div class="figcaption">plot of chunk Explore SDM output - Different
+alpha</div>
+</div>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>The brms:: model summary can be accessed from the sdModel list.</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>sdModel<span class="sc">$</span>Model</span>
 <span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>Warning<span class="sc">:</span> There were <span class="dv">32</span> divergent transitions after warmup. Increasing</span>
 <span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>adapt_delta above <span class="fl">0.99</span> may help. See</span>
-<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>https<span class="sc">:</span><span class="er">//</span>mc<span class="sc">-</span>stan.org<span class="sc">/</span>misc<span class="sc">/</span>warnings.html<span class="co">#divergent-transitions-after-warmup</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>http<span class="sc">:</span><span class="er">//</span>mc<span class="sc">-</span>stan.org<span class="sc">/</span>misc<span class="sc">/</span>warnings.html<span class="co">#divergent-transitions-after-warmup</span></span>
 <span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a> Family<span class="sc">:</span> bernoulli </span>
 <span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>  Links<span class="sc">:</span> mu <span class="ot">=</span> logit </span>
 <span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>Formula<span class="sc">:</span> occurrence <span class="sc">~</span> bio_02 <span class="sc">+</span> bio_03 <span class="sc">+</span> bio_04 <span class="sc">+</span> bio_09 <span class="sc">+</span> bio_14 <span class="sc">+</span> <span class="fu">s</span>(gp_x, gp_y, <span class="at">bs =</span> <span class="st">"gp"</span>, <span class="at">k =</span> <span class="dv">50</span>) </span>
@@ -290,7 +297,9 @@ above) <a href="https://mc-stan.org/misc/warnings/" class="external-link uri">ht
 applicability and other surfaces from CAST.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">sdModel</span><span class="op">$</span><span class="va">AOA</span><span class="op">)</span></span></code></pre></div>
-<p><img src="BayesianApproaches_files/figure-html/plot%20aoa-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="bayes-figs/plot-aoa-1.png" alt="plot of chunk plot aoa"><div class="figcaption">plot of chunk plot aoa</div>
+</div>
 <p>Diagnostics on the model come directly from Stan and brms::.</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>sdModel<span class="sc">$</span>Diagnostics</span>
 <span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="sc">$</span>max_Rhat</span>
@@ -423,7 +432,9 @@ the model by using CAST for spatially informed cross-validation.</p>
 using the function’s output.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">threshold_rasts</span><span class="op">$</span><span class="va">FinalRasters</span><span class="op">)</span></span></code></pre></div>
-<p><img src="BayesianApproaches_files/figure-html/Compare%20Threshold%20Results-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="bayes-figs/Compare-Threshold-Results-1.png" alt="plot of chunk Compare Threshold Results"><div class="figcaption">plot of chunk Compare Threshold Results</div>
+</div>
 </div>
 <div class="section level4">
 <h4 id="rescale-predictor-variables">rescale predictor variables<a class="anchor" aria-label="anchor" href="#rescale-predictor-variables"></a>
@@ -441,12 +452,16 @@ elasticSDM for creating weighted surfaces, with the suffix
 <span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">rr</span><span class="op">$</span><span class="va">RescaledPredictors</span><span class="op">)</span></span></code></pre></div>
-<p><img src="BayesianApproaches_files/figure-html/Rescale%20Predictor%20Variables-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="bayes-figs/Rescale-Predictor-Variables-1.png" alt="plot of chunk Rescale Predictor Variables"><div class="figcaption">plot of chunk Rescale Predictor Variables</div>
+</div>
 <p>An optionally returned layer (via <code>include_uncertainty</code> =
 TRUE) depicts areas with greater uncertainty towards the prediction.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">rr</span><span class="op">$</span><span class="va">RescaledPredictors</span>, <span class="st">'coef_uncertainty'</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="BayesianApproaches_files/figure-html/plot%20coef%20uncertainty%20layer-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="bayes-figs/plot-coef-uncertainty-layer-1.png" alt="plot of chunk plot coef uncertainty layer"><div class="figcaption">plot of chunk plot coef uncertainty layer</div>
+</div>
 <p>We can also show the variables that contributed the most to the sdm
 models’ predictions, along with their signs.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
@@ -542,14 +557,19 @@ proportions.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">current_cluster</span><span class="op">$</span><span class="va">SummaryRaster</span><span class="op">$</span><span class="va">stability</span>, main <span class="op">=</span> <span class="st">'Cluster Stability'</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rspatial.github.io/terra/reference/lines.html" class="external-link">points</a></span><span class="op">(</span><span class="va">current_cluster</span><span class="op">$</span><span class="va">SamplePoints</span>, cex <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span></code></pre></div>
-<p><img src="BayesianApproaches_files/figure-html/plot%20stability%20raster%20with%20sample%20points-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="bayes-figs/plot-stability-raster-with-sample-points-1.png" alt="plot of chunk plot stability raster with sample points"><div class="figcaption">plot of chunk plot stability raster with sample
+points</div>
+</div>
 <p>As with the other sampling functions, spatial polygons are returned
 for use with other applications.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bmap</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">current_cluster</span><span class="op">$</span><span class="va">Geometry</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">ID</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">'Cluster'</span>, title <span class="op">=</span> <span class="st">'Consensus Clusters'</span><span class="op">)</span></span></code></pre></div>
-<p><img src="BayesianApproaches_files/figure-html/show%20posterior%20clusters-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="bayes-figs/show-posterior-clusters-1.png" alt="plot of chunk show posterior clusters"><div class="figcaption">plot of chunk show posterior clusters</div>
+</div>
 <p>Interested users can see what the second-most and third-most stable
 clustering scenarios would look like via the following ranks. Do note
 that the renumbering of clusters from NW to SE (left to right, as many
@@ -560,7 +580,10 @@ the numbers differ from the consensus surface.</p>
 <span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/is.bool.html" class="external-link">as.factor</a></span><span class="op">(</span><span class="va">current_cluster</span><span class="op">$</span><span class="va">SummaryRaster</span><span class="op">$</span><span class="va">consensus</span><span class="op">)</span>, main <span class="op">=</span> <span class="st">'Consensus'</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">current_cluster</span><span class="op">$</span><span class="va">RankRaster</span><span class="op">$</span><span class="va">rank2_final</span>, main <span class="op">=</span> <span class="st">'2nd most'</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">current_cluster</span><span class="op">$</span><span class="va">RankRaster</span><span class="op">$</span><span class="va">rank3_final</span>, main <span class="op">=</span> <span class="st">'3rd most'</span><span class="op">)</span></span></code></pre></div>
-<p><img src="BayesianApproaches_files/figure-html/view%20top%203%20ranks%20side%20by%20side-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="bayes-figs/view-top-3-ranks-side-by-side-1.png" alt="plot of chunk view top 3 ranks side by side"><div class="figcaption">plot of chunk view top 3 ranks side by
+side</div>
+</div>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -599,13 +622,19 @@ climate scenarios.</p>
 <span id="cb21-7"><a href="#cb21-7" tabindex="-1"></a>  <span class="at">planar_proj =</span> <span class="st">"epsg:5070"</span>,</span>
 <span id="cb21-8"><a href="#cb21-8" tabindex="-1"></a>)</span>
 <span id="cb21-9"><a href="#cb21-9" tabindex="-1"></a>Warning<span class="sc">:</span> [spatSample] fewer cells returned than requested</span></code></pre></div>
-<p><img src="BayesianApproaches_files/figure-html/projected%20clusters%20into%20future%20time%20point-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="bayes-figs/projected-clusters-into-future-time-point-1.png" alt="plot of chunk projected clusters into future time point"><div class="figcaption">plot of chunk projected clusters into future
+time point</div>
+</div>
 <pre><code>*** : The Hubert index is a graphical method of determining the number of clusters.
                 In the plot of Hubert index, we seek a significant knee that corresponds to a 
                 significant increase of the value of the measure i.e the significant peak in Hubert
                 index second differences plot. 
  </code></pre>
-<p><img src="BayesianApproaches_files/figure-html/projected%20clusters%20into%20future%20time%20point-2.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="bayes-figs/projected-clusters-into-future-time-point-2.png" alt="plot of chunk projected clusters into future time point"><div class="figcaption">plot of chunk projected clusters into future
+time point</div>
+</div>
 <pre><code>*** : The D index is a graphical method of determining the number of clusters. 
                 In the plot of D index, we seek a significant knee (the significant peak in Dindex
                 second differences plot) that corresponds to a significant increase of the value of
@@ -657,7 +686,9 @@ below.</p>
 <span>    <span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_fill_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="va">cus_pal</span><span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">'Future'</span>, fill <span class="op">=</span> <span class="st">'Cluster'</span><span class="op">)</span></span></code></pre></div>
-<p><img src="BayesianApproaches_files/figure-html/plot%20predictive%20provenance-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="bayes-figs/plot-predictive-provenance-1.png" alt="plot of chunk plot predictive provenance"><div class="figcaption">plot of chunk plot predictive provenance</div>
+</div>
 <div class="section level4">
 <h4 id="wrapping-up">wrapping up<a class="anchor" aria-label="anchor" href="#wrapping-up"></a>
 </h4>
@@ -707,7 +738,9 @@ for checking the posteriors predictions.</p>
 <span>    subtitle <span class="op">=</span> <span class="st">"Simulated datasets from the model (light) overlaid on observed data (dark)"</span>,</span>
 <span>    caption  <span class="op">=</span> <span class="st">"Lines closely following the observed distribution suggest the model captures the data generating process well."</span></span>
 <span>  <span class="op">)</span> </span></code></pre></div>
-<p><img src="BayesianApproaches_files/figure-html/pp%20checks%201-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="bayes-figs/pp-checks-1-1.png" alt="plot of chunk pp checks 1"><div class="figcaption">plot of chunk pp checks 1</div>
+</div>
 <div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">brms</span><span class="fu">::</span><span class="fu"><a href="https://mc-stan.org/bayesplot/reference/pp_check.html" class="external-link">pp_check</a></span><span class="op">(</span><span class="va">sdModel</span><span class="op">$</span><span class="va">Model</span>, type <span class="op">=</span> <span class="st">"bars"</span>, ndraws <span class="op">=</span> <span class="fl">10</span><span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">'more'</span><span class="op">)</span> <span class="op">+</span> </span>
@@ -717,7 +750,9 @@ for checking the posteriors predictions.</p>
 <span>    subtitle <span class="op">=</span> <span class="st">"Predicted counts of 0s and 1s vs observed across posterior draws"</span>,</span>
 <span>    caption  <span class="op">=</span> <span class="st">"Bars heights within the uncertainty range (point and line)\nindicates the model reproduces the observed presence/absence ratio."</span></span>
 <span>  <span class="op">)</span> </span></code></pre></div>
-<p><img src="BayesianApproaches_files/figure-html/pp%20checks%202-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="bayes-figs/pp-checks-2-1.png" alt="plot of chunk pp checks 2"><div class="figcaption">plot of chunk pp checks 2</div>
+</div>
 <div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">brms</span><span class="fu">::</span><span class="fu"><a href="https://mc-stan.org/bayesplot/reference/pp_check.html" class="external-link">pp_check</a></span><span class="op">(</span><span class="va">sdModel</span><span class="op">$</span><span class="va">Model</span>, type <span class="op">=</span> <span class="st">"stat"</span>, stat <span class="op">=</span> <span class="st">"mean"</span><span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">'more'</span><span class="op">)</span> <span class="op">+</span> </span>
@@ -727,7 +762,9 @@ for checking the posteriors predictions.</p>
 <span>    subtitle <span class="op">=</span> <span class="st">"Predicted means across draws vs the observed mean (vertical line)"</span>,</span>
 <span>    caption  <span class="op">=</span> <span class="st">"The observed mean should fall near the center of the predicted\ndistribution. Models outside of this area are likely biased."</span></span>
 <span>  <span class="op">)</span> </span></code></pre></div>
-<p><img src="BayesianApproaches_files/figure-html/pp%20checks%203-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="bayes-figs/pp-checks-3-1.png" alt="plot of chunk pp checks 3"><div class="figcaption">plot of chunk pp checks 3</div>
+</div>
 <p>Areas of probability that the model has more difficulty predicting
 can also be visualized, using the method below. When the line deviates
 from the diagonal axis, it indicates a range of values they model is
@@ -760,7 +797,10 @@ being overly or underconfident about assigning.</p>
 <span>    caption  <span class="op">=</span> <span class="st">"Points close to the diagonal indicate well-calibrated predictions.\nDeviation suggests the model is over or underconfident in certain probability ranges."</span></span>
 <span>    <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">theme_navy</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="BayesianApproaches_files/figure-html/plot%20loo%20predicted%20probabilities-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="bayes-figs/plot-loo-predicted-probabilities-1.png" alt="plot of chunk plot loo predicted probabilities"><div class="figcaption">plot of chunk plot loo predicted
+probabilities</div>
+</div>
 <p>Bayesian methods allow for a posterior AUC distribution, these
 complement a mean point approach.</p>
 <div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
@@ -783,7 +823,9 @@ complement a mean point approach.</p>
 <span>    caption  <span class="op">=</span> <span class="st">"AUC closer to 1 indicates better separation between presences and absences.\nThis is estimated on training data and will be optimistic use the matrix data from function."</span></span>
 <span><span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu">theme_navy</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="BayesianApproaches_files/figure-html/auc%20plot-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="bayes-figs/auc-plot-1.png" alt="plot of chunk auc plot"><div class="figcaption">plot of chunk auc plot</div>
+</div>
 <p>A simple receiver operator curve based on the LOO validation can be
 computed. These show the tradeoff in sensitivity and specificity across
 the models range.</p>
@@ -799,7 +841,9 @@ the models range.</p>
 <span id="cb31-10"><a href="#cb31-10" tabindex="-1"></a>  <span class="fu">theme_navy</span>()</span>
 <span id="cb31-11"><a href="#cb31-11" tabindex="-1"></a>Setting levels<span class="sc">:</span> control <span class="ot">=</span> <span class="dv">0</span>, case <span class="ot">=</span> <span class="dv">1</span></span>
 <span id="cb31-12"><a href="#cb31-12" tabindex="-1"></a>Setting direction<span class="sc">:</span> controls <span class="sc">&lt;</span> cases</span></code></pre></div>
-<p><img src="BayesianApproaches_files/figure-html/loo%20roc%20plot-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="bayes-figs/loo-roc-plot-1.png" alt="plot of chunk loo roc plot"><div class="figcaption">plot of chunk loo roc plot</div>
+</div>
 <p>The ability for the model to discrimate between categorical classes,
 such as from a bernoulli model, can be visualized as well. In the
 following plot perfectly separated densities would indicate a model with
@@ -817,7 +861,9 @@ behind the threshold metrics used in <code>PostProcessSDM</code>.</p>
 <span>    subtitle <span class="op">=</span> <span class="st">"LOO predicted probability distributions for pseudo-absences (0) and presences (1)"</span>,</span>
 <span>    caption  <span class="op">=</span> <span class="st">"Less overlap between distributions indicates the model better\nseparates suitable from unsuitable habitat. A high-performing model shows\ntwo distinct, separated peaks."</span></span>
 <span>    <span class="op">)</span></span></code></pre></div>
-<p><img src="BayesianApproaches_files/figure-html/loo%20predicted%20probs%20by%20class-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="bayes-figs/loo-predicted-probs-by-class-1.png" alt="plot of chunk loo predicted probs by class"><div class="figcaption">plot of chunk loo predicted probs by class</div>
+</div>
 <p>We can also check model residuals after transformation to determine
 if assumptions of indepdenence of individual errors are violated using
 DHARMa.</p>
@@ -831,7 +877,9 @@ DHARMa.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">dharma_res</span><span class="op">)</span><span class="co"># QQ + residuals vs fitted</span></span></code></pre></div>
-<p><img src="BayesianApproaches_files/figure-html/qqplot%20from%20dharma-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="bayes-figs/qqplot-from-dharma-1.png" alt="plot of chunk qqplot from dharma"><div class="figcaption">plot of chunk qqplot from dharma</div>
+</div>
 <p>We can see the simulated posterior effect of each predictor on the
 models outcome.</p>
 <div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
@@ -851,7 +899,10 @@ models outcome.</p>
 <span>    subtitle <span class="op">=</span> <span class="st">"Each panel shows the full posterior sample of a predictor's coefficient on its own scale"</span>,</span>
 <span>    caption  <span class="op">=</span> <span class="st">"Wider distributions indicate greater uncertainty in a variable's effect.\nDistributions overlapping zero suggest weaker or less certain contributions to the model."</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
-<p><img src="BayesianApproaches_files/figure-html/posterior%20distribution%20per%20predictor-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="bayes-figs/posterior-distribution-per-predictor-1.png" alt="plot of chunk posterior distribution per predictor"><div class="figcaption">plot of chunk posterior distribution per
+predictor</div>
+</div>
 <p>The posterior distribution of each predictor is shown above. The
 widths show the uncertainty around the effect of each variable on the
 species distribution.</p>
@@ -876,7 +927,10 @@ species distribution.</p>
 <span>    caption  <span class="op">=</span> <span class="st">"Variables further from zero have stronger effects on predicted occurrence.\nTighter distributions indicate more certainty - wide distributions crossing zero warrant caution."</span></span>
 <span>    <span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu">theme_navy</span><span class="op">(</span><span class="op">)</span> </span></code></pre></div>
-<p><img src="BayesianApproaches_files/figure-html/standardised%20posterior%20effects%20plot-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="bayes-figs/standardised-posterior-effects-plot-1.png" alt="plot of chunk standardised posterior effects plot"><div class="figcaption">plot of chunk standardised posterior effects
+plot</div>
+</div>
 <p>Variables with tighter density of predictions, and further from 0,
 have the largest effects on the outcome in the model.</p>
 <div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" tabindex="-1"></a>plots <span class="ot">&lt;-</span> purrr<span class="sc">::</span><span class="fu">map</span>(</span>
@@ -906,12 +960,14 @@ have the largest effects on the outcome in the model.</p>
 <span id="cb36-25"><a href="#cb36-25" tabindex="-1"></a>    <span class="at">plot.subtitle   =</span> <span class="fu">element_text</span>(<span class="at">colour =</span> <span class="st">"#dce3f0"</span>, <span class="at">size =</span> <span class="fu">rel</span>(<span class="fl">1.1</span>)),</span>
 <span id="cb36-26"><a href="#cb36-26" tabindex="-1"></a>    <span class="at">plot.caption   =</span> <span class="fu">element_text</span>(<span class="at">colour =</span> <span class="st">"#dce3f0"</span>, <span class="at">size =</span> <span class="fu">rel</span>(<span class="dv">1</span>))</span>
 <span id="cb36-27"><a href="#cb36-27" tabindex="-1"></a>  ))</span>
-<span id="cb36-28"><a href="#cb36-28" tabindex="-1"></a>Warning<span class="sc">:</span>  [<span class="dv">1</span>m [<span class="dv">22</span>mUsing alpha <span class="cf">for</span> a discrete variable is not advised.</span>
-<span id="cb36-29"><a href="#cb36-29" tabindex="-1"></a>Warning<span class="sc">:</span>  [<span class="dv">1</span>m [<span class="dv">22</span>mUsing alpha <span class="cf">for</span> a discrete variable is not advised.</span>
-<span id="cb36-30"><a href="#cb36-30" tabindex="-1"></a> [<span class="dv">1</span>m [<span class="dv">22</span>mUsing alpha <span class="cf">for</span> a discrete variable is not advised.</span>
-<span id="cb36-31"><a href="#cb36-31" tabindex="-1"></a> [<span class="dv">1</span>m [<span class="dv">22</span>mUsing alpha <span class="cf">for</span> a discrete variable is not advised.</span>
-<span id="cb36-32"><a href="#cb36-32" tabindex="-1"></a> [<span class="dv">1</span>m [<span class="dv">22</span>mUsing alpha <span class="cf">for</span> a discrete variable is not advised.</span></code></pre></div>
-<p><img src="BayesianApproaches_files/figure-html/marginal%20effects%20plot-1.png" class="r-plt" alt="" width="700"></p>
+<span id="cb36-28"><a href="#cb36-28" tabindex="-1"></a>Warning<span class="sc">:</span> Using alpha <span class="cf">for</span> a discrete variable is not advised.</span>
+<span id="cb36-29"><a href="#cb36-29" tabindex="-1"></a>Warning<span class="sc">:</span> Using alpha <span class="cf">for</span> a discrete variable is not advised.</span>
+<span id="cb36-30"><a href="#cb36-30" tabindex="-1"></a>Using alpha <span class="cf">for</span> a discrete variable is not advised.</span>
+<span id="cb36-31"><a href="#cb36-31" tabindex="-1"></a>Using alpha <span class="cf">for</span> a discrete variable is not advised.</span>
+<span id="cb36-32"><a href="#cb36-32" tabindex="-1"></a>Using alpha <span class="cf">for</span> a discrete variable is not advised.</span></code></pre></div>
+<div class="float">
+<img src="bayes-figs/marginal-effects-plot-1.png" alt="plot of chunk marginal effects plot"><div class="figcaption">plot of chunk marginal effects plot</div>
+</div>
 <div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/update_defaults.html" class="external-link">update_geom_defaults</a></span><span class="op">(</span><span class="st">"line"</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>

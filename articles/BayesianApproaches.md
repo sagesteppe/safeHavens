@@ -60,7 +60,9 @@ library(DHARMa) ## model resiudals
 library(tidybayes) ## various posterior plots
 ```
 
-![](BayesianApproaches_files/figure-html/prep%20basemap-1.png)
+![plot of chunk prep basemap](bayes-figs/prep-basemap-1.png)
+
+plot of chunk prep basemap
 
 ### fit the model
 
@@ -128,7 +130,10 @@ points(vect(sdm_td[sdm_td$occurrence==1,]),col = 'black', cex = 0.5)
 points(vect(sdm_td[sdm_td$occurrence==0,]),col = 'red', cex = 0.5)
 ```
 
-![](BayesianApproaches_files/figure-html/Explore%20SDM%20output%20-%20Different%20alpha-1.png)
+![plot of chunk Explore SDM output - Different
+alpha](bayes-figs/Explore-SDM-output---Different-alpha-1.png)
+
+plot of chunk Explore SDM output - Different alpha
 
 ``` r
 
@@ -141,7 +146,7 @@ The brms:: model summary can be accessed from the sdModel list.
 sdModel$Model
 Warning: There were 32 divergent transitions after warmup. Increasing
 adapt_delta above 0.99 may help. See
-https://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
+http://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
  Family: bernoulli 
   Links: mu = logit 
 Formula: occurrence ~ bio_02 + bio_03 + bio_04 + bio_09 + bio_14 + s(gp_x, gp_y, bs = "gp", k = 50) 
@@ -185,7 +190,9 @@ surfaces from CAST.
 plot(sdModel$AOA)
 ```
 
-![](BayesianApproaches_files/figure-html/plot%20aoa-1.png)
+![plot of chunk plot aoa](bayes-figs/plot-aoa-1.png)
+
+plot of chunk plot aoa
 
 Diagnostics on the model come directly from Stan and brms::.
 
@@ -272,7 +279,10 @@ the function’s output.
 terra::plot(threshold_rasts$FinalRasters)
 ```
 
-![](BayesianApproaches_files/figure-html/Compare%20Threshold%20Results-1.png)
+![plot of chunk Compare Threshold
+Results](bayes-figs/Compare-Threshold-Results-1.png)
+
+plot of chunk Compare Threshold Results
 
 #### rescale predictor variables
 
@@ -292,7 +302,10 @@ rr <- RescaleRasters_bayes(
 terra::plot(rr$RescaledPredictors)
 ```
 
-![](BayesianApproaches_files/figure-html/Rescale%20Predictor%20Variables-1.png)
+![plot of chunk Rescale Predictor
+Variables](bayes-figs/Rescale-Predictor-Variables-1.png)
+
+plot of chunk Rescale Predictor Variables
 
 An optionally returned layer (via `include_uncertainty` = TRUE) depicts
 areas with greater uncertainty towards the prediction.
@@ -302,7 +315,10 @@ areas with greater uncertainty towards the prediction.
 plot(subset(rr$RescaledPredictors, 'coef_uncertainty'))
 ```
 
-![](BayesianApproaches_files/figure-html/plot%20coef%20uncertainty%20layer-1.png)
+![plot of chunk plot coef uncertainty
+layer](bayes-figs/plot-coef-uncertainty-layer-1.png)
+
+plot of chunk plot coef uncertainty layer
 
 We can also show the variables that contributed the most to the sdm
 models’ predictions, along with their signs.
@@ -367,7 +383,10 @@ plot(current_cluster$SummaryRaster$stability, main = 'Cluster Stability')
 points(current_cluster$SamplePoints, cex = 0.1)
 ```
 
-![](BayesianApproaches_files/figure-html/plot%20stability%20raster%20with%20sample%20points-1.png)
+![plot of chunk plot stability raster with sample
+points](bayes-figs/plot-stability-raster-with-sample-points-1.png)
+
+plot of chunk plot stability raster with sample points
 
 As with the other sampling functions, spatial polygons are returned for
 use with other applications.
@@ -379,7 +398,10 @@ bmap +
   labs(fill = 'Cluster', title = 'Consensus Clusters')
 ```
 
-![](BayesianApproaches_files/figure-html/show%20posterior%20clusters-1.png)
+![plot of chunk show posterior
+clusters](bayes-figs/show-posterior-clusters-1.png)
+
+plot of chunk show posterior clusters
 
 Interested users can see what the second-most and third-most stable
 clustering scenarios would look like via the following ranks. Do note
@@ -395,7 +417,10 @@ plot(current_cluster$RankRaster$rank2_final, main = '2nd most')
 plot(current_cluster$RankRaster$rank3_final, main = '3rd most')
 ```
 
-![](BayesianApproaches_files/figure-html/view%20top%203%20ranks%20side%20by%20side-1.png)
+![plot of chunk view top 3 ranks side by
+side](bayes-figs/view-top-3-ranks-side-by-side-1.png)
+
+plot of chunk view top 3 ranks side by side
 
 ``` r
 
@@ -441,7 +466,10 @@ future_rescaled <- projectClustersBayes(
 Warning: [spatSample] fewer cells returned than requested
 ```
 
-![](BayesianApproaches_files/figure-html/projected%20clusters%20into%20future%20time%20point-1.png)
+![plot of chunk projected clusters into future time
+point](bayes-figs/projected-clusters-into-future-time-point-1.png)
+
+plot of chunk projected clusters into future time point
 
     *** : The Hubert index is a graphical method of determining the number of clusters.
                     In the plot of Hubert index, we seek a significant knee that corresponds to a 
@@ -449,7 +477,10 @@ Warning: [spatSample] fewer cells returned than requested
                     index second differences plot. 
      
 
-![](BayesianApproaches_files/figure-html/projected%20clusters%20into%20future%20time%20point-2.png)
+![plot of chunk projected clusters into future time
+point](bayes-figs/projected-clusters-into-future-time-point-2.png)
+
+plot of chunk projected clusters into future time point
 
     *** : The D index is a graphical method of determining the number of clusters. 
                     In the plot of D index, we seek a significant knee (the significant peak in Dindex
@@ -506,7 +537,10 @@ bmap +
   labs(title = 'Future', fill = 'Cluster')
 ```
 
-![](BayesianApproaches_files/figure-html/plot%20predictive%20provenance-1.png)
+![plot of chunk plot predictive
+provenance](bayes-figs/plot-predictive-provenance-1.png)
+
+plot of chunk plot predictive provenance
 
 #### wrapping up
 
@@ -559,7 +593,9 @@ brms::pp_check(sdModel$Model, ndraws = 10) +
   ) 
 ```
 
-![](BayesianApproaches_files/figure-html/pp%20checks%201-1.png)
+![plot of chunk pp checks 1](bayes-figs/pp-checks-1-1.png)
+
+plot of chunk pp checks 1
 
 ``` r
 
@@ -573,7 +609,9 @@ brms::pp_check(sdModel$Model, type = "bars", ndraws = 10) +
   ) 
 ```
 
-![](BayesianApproaches_files/figure-html/pp%20checks%202-1.png)
+![plot of chunk pp checks 2](bayes-figs/pp-checks-2-1.png)
+
+plot of chunk pp checks 2
 
 ``` r
 
@@ -587,7 +625,9 @@ brms::pp_check(sdModel$Model, type = "stat", stat = "mean") +
   ) 
 ```
 
-![](BayesianApproaches_files/figure-html/pp%20checks%203-1.png)
+![plot of chunk pp checks 3](bayes-figs/pp-checks-3-1.png)
+
+plot of chunk pp checks 3
 
 Areas of probability that the model has more difficulty predicting can
 also be visualized, using the method below. When the line deviates from
@@ -628,7 +668,10 @@ loo_probs |>
   theme_navy()
 ```
 
-![](BayesianApproaches_files/figure-html/plot%20loo%20predicted%20probabilities-1.png)
+![plot of chunk plot loo predicted
+probabilities](bayes-figs/plot-loo-predicted-probabilities-1.png)
+
+plot of chunk plot loo predicted probabilities
 
 Bayesian methods allow for a posterior AUC distribution, these
 complement a mean point approach.
@@ -656,7 +699,9 @@ pred_probs |>
   theme_navy()
 ```
 
-![](BayesianApproaches_files/figure-html/auc%20plot-1.png)
+![plot of chunk auc plot](bayes-figs/auc-plot-1.png)
+
+plot of chunk auc plot
 
 A simple receiver operator curve based on the LOO validation can be
 computed. These show the tradeoff in sensitivity and specificity across
@@ -677,7 +722,9 @@ Setting levels: control = 0, case = 1
 Setting direction: controls < cases
 ```
 
-![](BayesianApproaches_files/figure-html/loo%20roc%20plot-1.png)
+![plot of chunk loo roc plot](bayes-figs/loo-roc-plot-1.png)
+
+plot of chunk loo roc plot
 
 The ability for the model to discrimate between categorical classes,
 such as from a bernoulli model, can be visualized as well. In the
@@ -700,7 +747,10 @@ loo_probs |>
     )
 ```
 
-![](BayesianApproaches_files/figure-html/loo%20predicted%20probs%20by%20class-1.png)
+![plot of chunk loo predicted probs by
+class](bayes-figs/loo-predicted-probs-by-class-1.png)
+
+plot of chunk loo predicted probs by class
 
 We can also check model residuals after transformation to determine if
 assumptions of indepdenence of individual errors are violated using
@@ -719,7 +769,9 @@ dharma_res <- createDHARMa(
 plot(dharma_res)# QQ + residuals vs fitted
 ```
 
-![](BayesianApproaches_files/figure-html/qqplot%20from%20dharma-1.png)
+![plot of chunk qqplot from dharma](bayes-figs/qqplot-from-dharma-1.png)
+
+plot of chunk qqplot from dharma
 
 We can see the simulated posterior effect of each predictor on the
 models outcome.
@@ -744,7 +796,10 @@ spr_draw |>
   )
 ```
 
-![](BayesianApproaches_files/figure-html/posterior%20distribution%20per%20predictor-1.png)
+![plot of chunk posterior distribution per
+predictor](bayes-figs/posterior-distribution-per-predictor-1.png)
+
+plot of chunk posterior distribution per predictor
 
 The posterior distribution of each predictor is shown above. The widths
 show the uncertainty around the effect of each variable on the species
@@ -774,7 +829,10 @@ spr_draw |>
   theme_navy() 
 ```
 
-![](BayesianApproaches_files/figure-html/standardised%20posterior%20effects%20plot-1.png)
+![plot of chunk standardised posterior effects
+plot](bayes-figs/standardised-posterior-effects-plot-1.png)
+
+plot of chunk standardised posterior effects plot
 
 Variables with tighter density of predictions, and further from 0, have
 the largest effects on the outcome in the model.
@@ -807,14 +865,17 @@ patchwork::wrap_plots(plots, ncol = 1) +
     plot.subtitle   = element_text(colour = "#dce3f0", size = rel(1.1)),
     plot.caption   = element_text(colour = "#dce3f0", size = rel(1))
   ))
-Warning:  [1m [22mUsing alpha for a discrete variable is not advised.
-Warning:  [1m [22mUsing alpha for a discrete variable is not advised.
- [1m [22mUsing alpha for a discrete variable is not advised.
- [1m [22mUsing alpha for a discrete variable is not advised.
- [1m [22mUsing alpha for a discrete variable is not advised.
+Warning: Using alpha for a discrete variable is not advised.
+Warning: Using alpha for a discrete variable is not advised.
+Using alpha for a discrete variable is not advised.
+Using alpha for a discrete variable is not advised.
+Using alpha for a discrete variable is not advised.
 ```
 
-![](BayesianApproaches_files/figure-html/marginal%20effects%20plot-1.png)
+![plot of chunk marginal effects
+plot](bayes-figs/marginal-effects-plot-1.png)
+
+plot of chunk marginal effects plot
 
 ``` r
 
