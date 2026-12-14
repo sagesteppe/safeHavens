@@ -365,7 +365,7 @@ library(ggplot2)
   |                                                                            
   |======================================================================| 100%
 #>    user  system elapsed 
-#>  11.475   0.029  11.506 
+#>  16.076   0.041  16.117 
 
 ### first selected
  ggplot(data = res$input_data,

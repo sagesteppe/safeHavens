@@ -174,9 +174,9 @@ knitr::kable(st)
 
 |            |      x |
 |:-----------|-------:|
-| user.self  | 18.008 |
-| sys.self   |  0.039 |
-| elapsed    | 18.050 |
+| user.self  | 23.869 |
+| sys.self   |  0.036 |
+| elapsed    | 23.907 |
 | user.child |  0.000 |
 | sys.child  |  0.000 |
 
@@ -438,9 +438,9 @@ knitr::kable(st)
 
 |            |      x |
 |:-----------|-------:|
-| user.self  | 22.248 |
-| sys.self   |  0.001 |
-| elapsed    | 22.251 |
+| user.self  | 29.662 |
+| sys.self   |  0.003 |
+| elapsed    | 29.667 |
 | user.child |  0.000 |
 | sys.child  |  0.000 |
 

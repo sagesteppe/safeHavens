@@ -156,6 +156,8 @@ The approach employed here is adequate to guide current collections;
 decisions on which sources to use at a particular restoration site are
 relatively well defined by tools such as the Seed Lot Selection Tool in
 North America.</p>
+<!-- PredictiveProvenance.Rmd is generated from PredictiveProvenance.Rmd.orig.
+     Edit the .orig file, then run `Rscript vignettes/precompute.R`. -->
 </div>
 <div class="section level2">
 <h2 id="analysis">Analysis<a class="anchor" aria-label="anchor" href="#analysis"></a>
@@ -236,7 +238,10 @@ that it has a stunning inflorescence.</p>
 <span id="cb2-43"><a href="#cb2-43" tabindex="-1"></a></span>
 <span id="cb2-44"><a href="#cb2-44" tabindex="-1"></a>bmap <span class="sc">+</span></span>
 <span id="cb2-45"><a href="#cb2-45" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">'Helianthella microcephala</span><span class="sc">\n</span><span class="st">occurrence records'</span>)</span></code></pre></div>
-<p><img src="PredictiveProvenance_files/figure-html/Download%20species%20occurrence%20data-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="provenance-figs/Download-species-occurrence-data-1.png" alt="plot of chunk Download species occurrence data"><div class="figcaption">plot of chunk Download species occurrence
+data</div>
+</div>
 <p>We will download WorldClim data using <code>geodata</code>. The
 results from <code>worldclim_global</code> should match what we loaded
 from dismo in the various sloth examples. For our future scenario, we
@@ -247,7 +252,7 @@ that the source also includes a ~1km at-equator resolution data set (30
 seconds), but this would take too long for the vignette.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Download WorldClim bioclim at ~10 km</span></span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>bio_current <span class="ot">&lt;-</span> <span class="fu">worldclim_global</span>(<span class="at">var=</span><span class="st">"bioc"</span>, <span class="at">res=</span><span class="fl">2.5</span>)</span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>Cached as<span class="sc">:</span> <span class="er">/</span>tmp<span class="sc">/</span>RtmpDx1EIi<span class="sc">/</span>climate<span class="sc">/</span>wc2<span class="fl">.1</span>_2<span class="fl">.5</span>m<span class="sc">/</span><span class="er">/</span>wc2<span class="fl">.1</span>_2<span class="fl">.5</span>m_bio.zip</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>Cached as<span class="sc">:</span> <span class="er">/</span>tmp<span class="sc">/</span>RtmpQcbmyh<span class="sc">/</span>climate<span class="sc">/</span>wc2<span class="fl">.1</span>_2<span class="fl">.5</span>m<span class="sc">/</span><span class="er">/</span>wc2<span class="fl">.1</span>_2<span class="fl">.5</span>m_bio.zip</span>
 <span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>bio_future <span class="ot">&lt;-</span> <span class="fu">cmip6_world</span>(</span>
 <span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  <span class="at">model =</span> <span class="st">"CNRM-CM6-1"</span>, <span class="do">## modelling method</span></span>
 <span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>  <span class="at">ssp   =</span> <span class="st">"245"</span>, <span class="do">## "Middle of the Road" scenario</span></span>
@@ -255,7 +260,7 @@ seconds), but this would take too long for the vignette.</p>
 <span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>  <span class="at">var   =</span> <span class="st">"bioc"</span>, <span class="co"># just use the bioclim variables</span></span>
 <span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>  <span class="at">res   =</span> <span class="fl">2.5</span></span>
 <span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a>)</span>
-<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>Cached as<span class="sc">:</span> <span class="er">/</span>tmp<span class="sc">/</span>RtmpDx1EIi<span class="sc">/</span>climate<span class="sc">/</span>wc2<span class="fl">.1</span>_2<span class="fl">.5</span>m<span class="sc">/</span><span class="er">/</span>wc2<span class="fl">.1</span>_2<span class="fl">.5</span>m_bioc_CNRM<span class="sc">-</span>CM6<span class="dv">-1</span>_ssp245_2041<span class="fl">-2060.</span>tif</span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>Cached as<span class="sc">:</span> <span class="er">/</span>tmp<span class="sc">/</span>RtmpQcbmyh<span class="sc">/</span>climate<span class="sc">/</span>wc2<span class="fl">.1</span>_2<span class="fl">.5</span>m<span class="sc">/</span><span class="er">/</span>wc2<span class="fl">.1</span>_2<span class="fl">.5</span>m_bioc_CNRM<span class="sc">-</span>CM6<span class="dv">-1</span>_ssp245_2041<span class="fl">-2060.</span>tif</span>
 <span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a></span>
 <span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co"># Crop to domain - use a large BB to accomodate range shift</span></span>
 <span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co"># under future time points. </span></span>
@@ -305,7 +310,10 @@ largest changes occur in geographic space.</p>
 <code class="sourceCode R"><span><span class="va">pct_diff</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span><span class="op">{</span><span class="op">(</span><span class="op">(</span><span class="va">x</span> <span class="op">-</span> <span class="va">y</span><span class="op">)</span><span class="op">/</span><span class="op">(</span><span class="op">(</span><span class="va">x</span> <span class="op">+</span> <span class="va">y</span><span class="op">)</span><span class="op">/</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fl">100</span><span class="op">}</span></span>
 <span><span class="va">difference</span> <span class="op">&lt;-</span> <span class="fu">pct_diff</span><span class="op">(</span><span class="va">bio_current</span>, <span class="va">bio_future</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">difference</span><span class="op">)</span></span></code></pre></div>
-<p><img src="PredictiveProvenance_files/figure-html/diff%20the%20raster%20layers%20to%20show%20areas%20of%20difference-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="provenance-figs/diff-the-raster-layers-to-show-areas-of-difference-1.png" alt="plot of chunk diff the raster layers to show areas of difference"><div class="figcaption">plot of chunk diff the raster layers to show
+areas of difference</div>
+</div>
 <p>We see that variables exhibit inconsistencies in where they change
 and to what extent. This mismatch of conditions will almost certainly
 lead to novel climate conditions - unique combinations not yet known to
@@ -379,7 +387,10 @@ instead.</p>
 </table>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">eSDM_model</span><span class="op">$</span><span class="va">RasterPredictions</span><span class="op">)</span></span></code></pre></div>
-<p><img src="PredictiveProvenance_files/figure-html/current%20sdm%20threshold%20results-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="provenance-figs/current-sdm-threshold-results-1.png" alt="plot of chunk current sdm threshold results"><div class="figcaption">plot of chunk current sdm threshold
+results</div>
+</div>
 <p>We can view some of the model results; they are OK, but would benefit
 from using only a subset of the bioclim predictors to allow for
 <code>eDist</code> sampling upstream. It is a bit too generous in
@@ -400,7 +411,9 @@ final results.</p>
 <span>    <span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">bio_current_rs</span><span class="op">$</span><span class="va">RescaledPredictors</span><span class="op">)</span></span></code></pre></div>
-<p><img src="PredictiveProvenance_files/figure-html/rescale%20rasters-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="provenance-figs/rescale-rasters-1.png" alt="plot of chunk rescale rasters"><div class="figcaption">plot of chunk rescale rasters</div>
+</div>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="va">bio_future_rs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rescaleFuture.html">rescaleFuture</a></span><span class="op">(</span></span>
@@ -412,7 +425,9 @@ final results.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">bio_future_rs</span><span class="op">)</span></span></code></pre></div>
-<p><img src="PredictiveProvenance_files/figure-html/rescale%20rasters-2.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="provenance-figs/rescale-rasters-2.png" alt="plot of chunk rescale rasters"><div class="figcaption">plot of chunk rescale rasters</div>
+</div>
 <p>If any of the layers show as a single colour and 0, it means that
 glmnet shrunk them out of the model.</p>
 <p>Similar to how we differenced the rasters at the two time points
@@ -421,7 +436,9 @@ layers to see where the largest changes occur.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">difference_rs</span> <span class="op">&lt;-</span> <span class="fu">pct_diff</span><span class="op">(</span><span class="va">bio_current_rs</span><span class="op">$</span><span class="va">RescaledPredictors</span>, <span class="va">bio_future_rs</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">difference_rs</span><span class="op">)</span></span></code></pre></div>
-<p><img src="PredictiveProvenance_files/figure-html/rescaled%20raster%20difference-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="provenance-figs/rescaled-raster-difference-1.png" alt="plot of chunk rescaled raster difference"><div class="figcaption">plot of chunk rescaled raster difference</div>
+</div>
 <p>The above plot shows us the areas with the largest changes between
 current and predicted conditions.</p>
 </div>
@@ -446,7 +463,9 @@ be used as the one applied to <code>PredictiveProvenance</code>.</p>
 <span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">threshold_rasts</span><span class="op">$</span><span class="va">FinalRasters</span><span class="op">)</span></span></code></pre></div>
-<p><img src="PredictiveProvenance_files/figure-html/identify%20current%20clusters-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="provenance-figs/identify-current-clusters-1.png" alt="plot of chunk identify current clusters"><div class="figcaption">plot of chunk identify current clusters</div>
+</div>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">threshold_rasts</span><span class="op">$</span><span class="va">Threshold</span><span class="op">$</span><span class="va">equal_sens_spec</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -467,7 +486,9 @@ be used as the one applied to <code>PredictiveProvenance</code>.</p>
 <span>      <span class="op">)</span>, fill <span class="op">=</span> <span class="st">'cornsilk'</span></span>
 <span>    <span class="op">)</span> <span class="op">+</span> </span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">hemi</span><span class="op">)</span> </span></code></pre></div>
-<p><img src="PredictiveProvenance_files/figure-html/identify%20current%20clusters-2.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="provenance-figs/identify-current-clusters-2.png" alt="plot of chunk identify current clusters"><div class="figcaption">plot of chunk identify current clusters</div>
+</div>
 <p>We will use the <code>EnvironmentalBasedSample</code> to determine a
 suitable number of climate clusters for the current time period. When
 using EBS for predictive provencing also set the <code>coord_wt</code>
@@ -489,14 +510,16 @@ populations in the future.</p>
 <span>  min.nc <span class="op">=</span> <span class="fl">5</span>, </span>
 <span>  max.nc <span class="op">=</span> <span class="fl">15</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
-<p><img src="PredictiveProvenance_files/figure-html/EnvironmentalBasedSample-1.png" class="r-plt" alt="" width="700"><img src="PredictiveProvenance_files/figure-html/EnvironmentalBasedSample-2.png" class="r-plt" alt="" width="700"></p>
+<p><img src="provenance-figs/EnvironmentalBasedSample-1.png" alt="plot of chunk EnvironmentalBasedSample"><img src="provenance-figs/EnvironmentalBasedSample-2.png" alt="plot of chunk EnvironmentalBasedSample"></p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bmap</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">ENVIbs</span><span class="op">$</span><span class="va">Geometry</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">ID</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">hemi</span><span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">'bottom'</span><span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">'Cluster'</span>, title <span class="op">=</span> <span class="st">'Current'</span><span class="op">)</span></span></code></pre></div>
-<p><img src="PredictiveProvenance_files/figure-html/unnamed-chunk-2-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="provenance-figs/unnamed-chunk-2-1.png" alt="plot of chunk unnamed-chunk-2"><div class="figcaption">plot of chunk unnamed-chunk-2</div>
+</div>
 <p>We can apply the current clustering to the future scenario. This will
 show us how and where the currently identified clusters would exist in
 the future geographic space. <code>ProjectClusters</code> is really the
@@ -514,13 +537,19 @@ heart of this workflow; it requires the outputs from
 <span>  thresh_metric <span class="op">=</span> <span class="st">'equal_sens_spec'</span>,</span>
 <span>  n_sample_per_cluster <span class="op">=</span> <span class="fl">20</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="PredictiveProvenance_files/figure-html/classify%20future%20climate%20surface%20with%20clusters-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="provenance-figs/classify-future-climate-surface-with-clusters-1.png" alt="plot of chunk classify future climate surface with clusters"><div class="figcaption">plot of chunk classify future climate surface
+with clusters</div>
+</div>
 <pre><code>*** : The Hubert index is a graphical method of determining the number of clusters.
                 In the plot of Hubert index, we seek a significant knee that corresponds to a 
                 significant increase of the value of the measure i.e the significant peak in Hubert
                 index second differences plot. 
  </code></pre>
-<p><img src="PredictiveProvenance_files/figure-html/classify%20future%20climate%20surface%20with%20clusters-2.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="provenance-figs/classify-future-climate-surface-with-clusters-2.png" alt="plot of chunk classify future climate surface with clusters"><div class="figcaption">plot of chunk classify future climate surface
+with clusters</div>
+</div>
 <pre><code>*** : The D index is a graphical method of determining the number of clusters. 
                 In the plot of D index, we seek a significant knee (the significant peak in Dindex
                 second differences plot) that corresponds to a significant increase of the value of
@@ -546,14 +575,18 @@ extrapolating, so its performance cannot be evaluated. However, it seems
 these may be suitable habitats, and we can plan for that scenario.</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">future_clusts</span><span class="op">$</span><span class="va">mess</span><span class="op">)</span></span></code></pre></div>
-<p><img src="PredictiveProvenance_files/figure-html/plot%20the%20mess%20surfaces-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="provenance-figs/plot-the-mess-surfaces-1.png" alt="plot of chunk plot the mess surfaces"><div class="figcaption">plot of chunk plot the mess surfaces</div>
+</div>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bmap</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span>data <span class="op">=</span> </span>
 <span>    <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_as_sf.html" class="external-link">st_as_sf</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/as.polygons.html" class="external-link">as.polygons</a></span><span class="op">(</span><span class="va">future_clusts</span><span class="op">$</span><span class="va">novel_mask</span><span class="op">)</span><span class="op">)</span>, </span>
 <span>    fill <span class="op">=</span> <span class="st">'red'</span><span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">'MESS regions'</span><span class="op">)</span></span></code></pre></div>
-<p><img src="PredictiveProvenance_files/figure-html/plot%20the%20mess%20surfaces-2.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="provenance-figs/plot-the-mess-surfaces-2.png" alt="plot of chunk plot the mess surfaces"><div class="figcaption">plot of chunk plot the mess surfaces</div>
+</div>
 <p>Once we identify these areas, if they are sufficiently large, we can
 pass them to a new NbClust scenario, and it can cluster them anew.</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
@@ -567,7 +600,10 @@ pass them to a new NbClust scenario, and it can cluster them anew.</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">'2041-2060'</span>, fill <span class="op">=</span> <span class="st">'Cluster'</span><span class="op">)</span> </span>
 <span></span>
 <span><span class="va">current</span> <span class="op">+</span> <span class="va">future</span></span></code></pre></div>
-<p><img src="PredictiveProvenance_files/figure-html/identify%20additional%20clusters%20under%20future%20climate-1.png" class="r-plt" alt="" width="700"></p>
+<div class="float">
+<img src="provenance-figs/identify-additional-clusters-under-future-climate-1.png" alt="plot of chunk identify additional clusters under future climate"><div class="figcaption">plot of chunk identify additional clusters under
+future climate</div>
+</div>
 <p>However, we also need to determine which current areas are most
 similar to these novel climate clusters. We can take values from both
 classifcation scenarios, cluster them, and identify which new climate
@@ -605,12 +641,12 @@ relevant to the future scenarios.</p>
 between the scenarios.</p>
 <div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a>future_clusts<span class="sc">$</span>changes</span>
 <span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a>  cluster_id current_area_km2 future_area_km2 area_change_pct centroid_shift_km</span>
-<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a><span class="dv">1</span>          <span class="dv">1</span>        <span class="fl">57033.044</span>       <span class="fl">1682.5026</span>       <span class="sc">-</span><span class="fl">97.04995</span>         <span class="fl">1074.2915</span></span>
+<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a><span class="dv">1</span>          <span class="dv">1</span>        <span class="fl">57033.044</span>       <span class="fl">1682.5026</span>       <span class="sc">-</span><span class="fl">97.04995</span>         <span class="fl">1073.6372</span></span>
 <span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a><span class="dv">2</span>          <span class="dv">2</span>        <span class="fl">84005.596</span>      <span class="fl">30775.5126</span>       <span class="sc">-</span><span class="fl">63.36493</span>          <span class="fl">448.7036</span></span>
-<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a><span class="dv">3</span>          <span class="dv">3</span>       <span class="fl">127441.471</span>      <span class="fl">20705.7535</span>       <span class="sc">-</span><span class="fl">83.75273</span>          <span class="fl">705.4388</span></span>
+<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a><span class="dv">3</span>          <span class="dv">3</span>       <span class="fl">127441.471</span>      <span class="fl">20705.7535</span>       <span class="sc">-</span><span class="fl">83.75273</span>          <span class="fl">707.5583</span></span>
 <span id="cb24-6"><a href="#cb24-6" tabindex="-1"></a><span class="dv">4</span>          <span class="dv">4</span>        <span class="fl">15559.119</span>          <span class="fl">0.0000</span>      <span class="sc">-</span><span class="fl">100.00000</span>                <span class="cn">NA</span></span>
-<span id="cb24-7"><a href="#cb24-7" tabindex="-1"></a><span class="dv">5</span>          <span class="dv">5</span>         <span class="fl">3940.961</span>     <span class="fl">111330.4101</span>      <span class="fl">2724.95579</span>          <span class="fl">469.7028</span></span>
-<span id="cb24-8"><a href="#cb24-8" tabindex="-1"></a><span class="dv">6</span>          <span class="dv">6</span>         <span class="fl">1859.588</span>      <span class="fl">10189.5704</span>       <span class="fl">447.94782</span>          <span class="fl">453.2907</span></span>
+<span id="cb24-7"><a href="#cb24-7" tabindex="-1"></a><span class="dv">5</span>          <span class="dv">5</span>         <span class="fl">3940.961</span>     <span class="fl">111330.4101</span>      <span class="fl">2724.95579</span>          <span class="fl">469.5828</span></span>
+<span id="cb24-8"><a href="#cb24-8" tabindex="-1"></a><span class="dv">6</span>          <span class="dv">6</span>         <span class="fl">1859.588</span>      <span class="fl">10189.5704</span>       <span class="fl">447.94782</span>          <span class="fl">447.9418</span></span>
 <span id="cb24-9"><a href="#cb24-9" tabindex="-1"></a><span class="dv">7</span>          <span class="dv">7</span>            <span class="fl">0.000</span>       <span class="fl">3449.1202</span>              <span class="cn">NA</span>                <span class="cn">NA</span></span>
 <span id="cb24-10"><a href="#cb24-10" tabindex="-1"></a><span class="dv">8</span>          <span class="dv">8</span>            <span class="fl">0.000</span>       <span class="fl">3089.3584</span>              <span class="cn">NA</span>                <span class="cn">NA</span></span>
 <span id="cb24-11"><a href="#cb24-11" tabindex="-1"></a><span class="dv">9</span>          <span class="dv">9</span>            <span class="fl">0.000</span>        <span class="fl">765.7422</span>              <span class="cn">NA</span>                <span class="cn">NA</span></span></code></pre></div>

@@ -114,7 +114,10 @@ bmap +
     labs(title = 'Helianthella microcephala\noccurrence records')
 ```
 
-![](PredictiveProvenance_files/figure-html/Download%20species%20occurrence%20data-1.png)
+![plot of chunk Download species occurrence
+data](provenance-figs/Download-species-occurrence-data-1.png)
+
+plot of chunk Download species occurrence data
 
 We will download WorldClim data using `geodata`. The results from
 `worldclim_global` should match what we loaded from dismo in the various
@@ -128,7 +131,7 @@ but this would take too long for the vignette.
 ``` r
 # Download WorldClim bioclim at ~10 km
 bio_current <- worldclim_global(var="bioc", res=2.5)
-Cached as: /tmp/RtmpDx1EIi/climate/wc2.1_2.5m//wc2.1_2.5m_bio.zip
+Cached as: /tmp/RtmpQcbmyh/climate/wc2.1_2.5m//wc2.1_2.5m_bio.zip
 bio_future <- cmip6_world(
   model = "CNRM-CM6-1", ## modelling method
   ssp   = "245", ## "Middle of the Road" scenario
@@ -136,7 +139,7 @@ bio_future <- cmip6_world(
   var   = "bioc", # just use the bioclim variables
   res   = 2.5
 )
-Cached as: /tmp/RtmpDx1EIi/climate/wc2.1_2.5m//wc2.1_2.5m_bioc_CNRM-CM6-1_ssp245_2041-2060.tif
+Cached as: /tmp/RtmpQcbmyh/climate/wc2.1_2.5m//wc2.1_2.5m_bioc_CNRM-CM6-1_ssp245_2041-2060.tif
 
 # Crop to domain - use a large BB to accomodate range shift
 # under future time points. 
@@ -195,7 +198,10 @@ difference <- pct_diff(bio_current, bio_future)
 plot(difference)
 ```
 
-![](PredictiveProvenance_files/figure-html/diff%20the%20raster%20layers%20to%20show%20areas%20of%20difference-1.png)
+![plot of chunk diff the raster layers to show areas of
+difference](provenance-figs/diff-the-raster-layers-to-show-areas-of-difference-1.png)
+
+plot of chunk diff the raster layers to show areas of difference
 
 We see that variables exhibit inconsistencies in where they change and
 to what extent. This mismatch of conditions will almost certainly lead
@@ -263,7 +269,10 @@ knitr::kable(eSDM_model$ConfusionMatrix$byClass[
 plot(eSDM_model$RasterPredictions)
 ```
 
-![](PredictiveProvenance_files/figure-html/current%20sdm%20threshold%20results-1.png)
+![plot of chunk current sdm threshold
+results](provenance-figs/current-sdm-threshold-results-1.png)
+
+plot of chunk current sdm threshold results
 
 We can view some of the model results; they are OK, but would benefit
 from using only a subset of the bioclim predictors to allow for `eDist`
@@ -290,7 +299,9 @@ bio_current_rs <- RescaleRasters(
 plot(bio_current_rs$RescaledPredictors)
 ```
 
-![](PredictiveProvenance_files/figure-html/rescale%20rasters-1.png)
+![plot of chunk rescale rasters](provenance-figs/rescale-rasters-1.png)
+
+plot of chunk rescale rasters
 
 ``` r
 
@@ -306,7 +317,9 @@ bio_future_rs <- rescaleFuture(
 plot(bio_future_rs)
 ```
 
-![](PredictiveProvenance_files/figure-html/rescale%20rasters-2.png)
+![plot of chunk rescale rasters](provenance-figs/rescale-rasters-2.png)
+
+plot of chunk rescale rasters
 
 If any of the layers show as a single colour and 0, it means that glmnet
 shrunk them out of the model.
@@ -321,7 +334,10 @@ difference_rs <- pct_diff(bio_current_rs$RescaledPredictors, bio_future_rs)
 plot(difference_rs)
 ```
 
-![](PredictiveProvenance_files/figure-html/rescaled%20raster%20difference-1.png)
+![plot of chunk rescaled raster
+difference](provenance-figs/rescaled-raster-difference-1.png)
+
+plot of chunk rescaled raster difference
 
 The above plot shows us the areas with the largest changes between
 current and predicted conditions.
@@ -349,7 +365,10 @@ threshold_rasts <- PostProcessSDM(
 plot(threshold_rasts$FinalRasters)
 ```
 
-![](PredictiveProvenance_files/figure-html/identify%20current%20clusters-1.png)
+![plot of chunk identify current
+clusters](provenance-figs/identify-current-clusters-1.png)
+
+plot of chunk identify current clusters
 
 ``` r
 
@@ -373,7 +392,10 @@ bmap +
     geom_sf(data = hemi) 
 ```
 
-![](PredictiveProvenance_files/figure-html/identify%20current%20clusters-2.png)
+![plot of chunk identify current
+clusters](provenance-figs/identify-current-clusters-2.png)
+
+plot of chunk identify current clusters
 
 We will use the `EnvironmentalBasedSample` to determine a suitable
 number of climate clusters for the current time period. When using EBS
@@ -400,7 +422,10 @@ ENVIbs <- EnvironmentalBasedSample(
   )
 ```
 
-![](PredictiveProvenance_files/figure-html/EnvironmentalBasedSample-1.png)![](PredictiveProvenance_files/figure-html/EnvironmentalBasedSample-2.png)
+![plot of chunk
+EnvironmentalBasedSample](provenance-figs/EnvironmentalBasedSample-1.png)![plot
+of chunk
+EnvironmentalBasedSample](provenance-figs/EnvironmentalBasedSample-2.png)
 
 ``` r
 
@@ -411,7 +436,9 @@ bmap +
   labs(fill = 'Cluster', title = 'Current')
 ```
 
-![](PredictiveProvenance_files/figure-html/unnamed-chunk-2-1.png)
+![plot of chunk unnamed-chunk-2](provenance-figs/unnamed-chunk-2-1.png)
+
+plot of chunk unnamed-chunk-2
 
 We can apply the current clustering to the future scenario. This will
 show us how and where the currently identified clusters would exist in
@@ -433,7 +460,10 @@ future_clusts <- projectClusters(
 )
 ```
 
-![](PredictiveProvenance_files/figure-html/classify%20future%20climate%20surface%20with%20clusters-1.png)
+![plot of chunk classify future climate surface with
+clusters](provenance-figs/classify-future-climate-surface-with-clusters-1.png)
+
+plot of chunk classify future climate surface with clusters
 
     *** : The Hubert index is a graphical method of determining the number of clusters.
                     In the plot of Hubert index, we seek a significant knee that corresponds to a 
@@ -441,7 +471,10 @@ future_clusts <- projectClusters(
                     index second differences plot. 
      
 
-![](PredictiveProvenance_files/figure-html/classify%20future%20climate%20surface%20with%20clusters-2.png)
+![plot of chunk classify future climate surface with
+clusters](provenance-figs/classify-future-climate-surface-with-clusters-2.png)
+
+plot of chunk classify future climate surface with clusters
 
     *** : The D index is a graphical method of determining the number of clusters. 
                     In the plot of D index, we seek a significant knee (the significant peak in Dindex
@@ -473,7 +506,10 @@ habitats, and we can plan for that scenario.
 plot(future_clusts$mess)
 ```
 
-![](PredictiveProvenance_files/figure-html/plot%20the%20mess%20surfaces-1.png)
+![plot of chunk plot the mess
+surfaces](provenance-figs/plot-the-mess-surfaces-1.png)
+
+plot of chunk plot the mess surfaces
 
 ``` r
 
@@ -484,7 +520,10 @@ bmap +
   labs(title = 'MESS regions')
 ```
 
-![](PredictiveProvenance_files/figure-html/plot%20the%20mess%20surfaces-2.png)
+![plot of chunk plot the mess
+surfaces](provenance-figs/plot-the-mess-surfaces-2.png)
+
+plot of chunk plot the mess surfaces
 
 Once we identify these areas, if they are sufficiently large, we can
 pass them to a new NbClust scenario, and it can cluster them anew.
@@ -503,7 +542,10 @@ future = bmap +
 current + future
 ```
 
-![](PredictiveProvenance_files/figure-html/identify%20additional%20clusters%20under%20future%20climate-1.png)
+![plot of chunk identify additional clusters under future
+climate](provenance-figs/identify-additional-clusters-under-future-climate-1.png)
+
+plot of chunk identify additional clusters under future climate
 
 However, we also need to determine which current areas are most similar
 to these novel climate clusters. We can take values from both
@@ -531,12 +573,12 @@ the scenarios.
 ``` r
 future_clusts$changes
   cluster_id current_area_km2 future_area_km2 area_change_pct centroid_shift_km
-1          1        57033.044       1682.5026       -97.04995         1074.2915
+1          1        57033.044       1682.5026       -97.04995         1073.6372
 2          2        84005.596      30775.5126       -63.36493          448.7036
-3          3       127441.471      20705.7535       -83.75273          705.4388
+3          3       127441.471      20705.7535       -83.75273          707.5583
 4          4        15559.119          0.0000      -100.00000                NA
-5          5         3940.961     111330.4101      2724.95579          469.7028
-6          6         1859.588      10189.5704       447.94782          453.2907
+5          5         3940.961     111330.4101      2724.95579          469.5828
+6          6         1859.588      10189.5704       447.94782          447.9418
 7          7            0.000       3449.1202              NA                NA
 8          8            0.000       3089.3584              NA                NA
 9          9            0.000        765.7422              NA                NA
