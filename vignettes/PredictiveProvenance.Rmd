@@ -20,12 +20,10 @@ This results in n identified clusters, and we can traverse the clustering branch
 This is the sole workflow in `safeHavens` that seeks to link current climates to future scenarios, directly suggest how the size of clusters may change and where they will shift, and allow a germplasm curator to identify relevant seed sources for predictive provenancing.
 The approach employed here is adequate to guide current collections; decisions on which sources to use at a particular restoration site are relatively well defined by tools such as the Seed Lot Selection Tool in North America.
 
-```{r, include = FALSE}
-knitr::opts_chunk$set(
-  collapse = TRUE,
-  comment = ""
-)
-```
+<!-- PredictiveProvenance.Rmd is generated from PredictiveProvenance.Rmd.orig.
+     Edit the .orig file, then run `Rscript vignettes/precompute.R`. -->
+
+
 
 ## Analysis 
 
@@ -38,7 +36,8 @@ In this vignette, we will use [Worldclim](https://www.worldclim.org/).
 For most safeHavens users worldwide, this may be your ideal source of climate data.
 `geodata` is developed and maintained by Robert Hijman, similar to `terra`, and `dismo`, which are doing a ton of heavy lifting internally on our functions.
 
-```{r attach packages, message = F, warning = F}
+
+``` r
 library(safeHavens)
 library(sf) ## vector operations
 library(terra) ## raster operations
@@ -54,7 +53,8 @@ For this example, we will leverage GBIF data and shift our geographic focus to t
 The Colorado Plateau is predicted to experience some of the highest rates of climate change on the planet, and is already an area with considerable native seed development activities.
 For our focal species, we will use *Helianthella microcephala* for no other reason than that it exists in relatively homogenous portions of the Colorado Plateau - meaning we can download relatively coarse rasters for the vignettes, and that it has a stunning inflorescence.
 
-```{r Download species occurrence data}
+
+``` r
 cols = c('decimalLatitude', 'decimalLongitude', 'dateIdentified', 'species', 'acceptedScientificName', 'datasetName', 
   'coordinateUncertaintyInMeters', 'basisOfRecord', 'institutionCode', 'catalogNumber')
 
@@ -81,6 +81,8 @@ bb <- st_bbox(
     )
 
 western_states <- st_crop(western_states, bb)
+Warning: attribute variables are assumed to be spatially constant throughout
+all geometries
 
 bmap <- ggplot() + 
     geom_sf(data = western_states) + 
@@ -100,9 +102,9 @@ bmap +
     labs(title = 'Helianthella microcephala\noccurrence records')
 ```
 
-```{r remove cols and western states, echo = F}
-rm(cols, western_states)
-```
+![plot of chunk Download species occurrence data](provenance-figs/Download-species-occurrence-data-1.png)
+
+
 
 We will download WorldClim data using `geodata`. 
 The results from `worldclim_global` should match what we loaded from dismo in the various sloth examples.
@@ -110,13 +112,13 @@ For our future scenario, we will use the [CMIP6](https://wcrp-cmip.org/cmip-phas
 We will download the coarse 2.5-minute resolution data, ca. ~70km at the equator.
 Do note that the source also includes a ~1km at-equator resolution data set (30 seconds), but this would take too long for the vignette.
 
-```{r deal with geodata path, echo=F}
-options(geodata_default_path = tempdir())
-```
 
-```{r download data}
+
+
+``` r
 # Download WorldClim bioclim at ~10 km
 bio_current <- worldclim_global(var="bioc", res=2.5)
+Cached as: /tmp/RtmpQcbmyh/climate/wc2.1_2.5m//wc2.1_2.5m_bio.zip
 bio_future <- cmip6_world(
   model = "CNRM-CM6-1", ## modelling method
   ssp   = "245", ## "Middle of the Road" scenario
@@ -124,6 +126,7 @@ bio_future <- cmip6_world(
   var   = "bioc", # just use the bioclim variables
   res   = 2.5
 )
+Cached as: /tmp/RtmpQcbmyh/climate/wc2.1_2.5m//wc2.1_2.5m_bioc_CNRM-CM6-1_ssp245_2041-2060.tif
 
 # Crop to domain - use a large BB to accomodate range shift
 # under future time points. 
@@ -140,7 +143,8 @@ However, the modelling process requires that both current and future raster prod
 The chunk below shows how we will standardise the names by extracting the bioclim variable number at the end of the name and padding ‘bio_’ back to the front with a leading zero, so we have ‘bio_01’ instead of ‘bio_1’.
 A minor variation of this should work for most data sources, after customising the gsub to erase earlier portions of the file name.
 
-```{r standardize raster layer names}
+
+``` r
 simplify_names <- function(x){
     paste0('bio_', sprintf("%02d", as.numeric(gsub('\\D+','', names(x)))))
 }
@@ -153,6 +157,7 @@ names(bio_future) <- simplify_names(bio_future)
 
 # TRUE means all names match, and are in the same position. 
 all(names(bio_current) == names(bio_future))
+[1] TRUE
 
 ## we will also drop some variables that are essentially identical in the study area
 drops <- c(
@@ -168,19 +173,20 @@ bio_future <- subset(bio_future, negate = TRUE, drops)
 If you are following the vignette locally, you will find that `plot(bio_current)` and `plot(bio_future)` look very similar.
 While the plots look very similar when showing one raster stack after another, we can diff the two products to see where the largest changes occur in geographic space.
 
-```{r diff the raster layers to show areas of difference}
+
+``` r
 pct_diff <- function(x, y){((x - y)/((x + y)/2)) * 100}
 difference <- pct_diff(bio_current, bio_future)
 plot(difference)
 ```
 
+![plot of chunk diff the raster layers to show areas of difference](provenance-figs/diff-the-raster-layers-to-show-areas-of-difference-1.png)
+
 We see that variables exhibit inconsistencies in where they change and to what extent.
 This mismatch of conditions will almost certainly lead to novel climate conditions - unique combinations not yet known to this species.
 This will be handled using MESS surfaces and a second-stage clustering approach in the function.
 
-```{r remove diff and simplify_names, echo = F}
-rm(difference, simplify_names, drops)
-```
+
 
 ### Analytical workstream
 
@@ -190,13 +196,15 @@ Note that when using `elasticSDM`, we need to specify `pcnm` = FALSE to bypass f
 ### Fit SDM and rescale raster surfaces 
 The starting point for this analysis is again fitting a quick SDM for our species.
 
-```{r fit elasticSDM for species,message = FALSE}
+
+``` r
 ## note we subset to just the geometries for the prediction records. 
 # this is because we feed in all columns to the elastic net model internally. 
 hemi <- select(hemi, geometry) 
 
 # as always verify our coordinate reference systems (crs) match. 
 st_crs(bio_current) == st_crs(hemi) 
+[1] TRUE
 
 # and fit the elasticnet model 
 eSDM_model <- elasticSDM(
@@ -205,6 +213,7 @@ eSDM_model <- elasticSDM(
     planar_projection = 5070, 
     PCNM = FALSE ## set to FALSE for this workstream!!!!!
     )
+Warning: [as.polygons] only the first layer is polygonized when 'dissolve=TRUE'
 ```
 
 We will use the eSDM_model function for this workstream; however, it is essential that PCNM is set to FALSE.
@@ -213,11 +222,28 @@ There is no way to forecast or predict PCNM for future scenarios, so we cannot f
 If a warning is emitted here, it is likely due to collinearity in the bioclim variables.
 The function will internally dro- collinear predictors to try and maintain `eDist` usage (just for this step), but if this fails will fall back to the eRandom method instead.
 
-```{r current sdm threshold results}
+
+``` r
 knitr::kable(eSDM_model$ConfusionMatrix$byClass[
   c('Sensitivity', 'Specificity', 'Recall', 'Balanced Accuracy')])
+```
+
+
+
+|                  |         x|
+|:-----------------|---------:|
+|Sensitivity       | 0.8000000|
+|Specificity       | 0.6923077|
+|Recall            | 0.8000000|
+|Balanced Accuracy | 0.7461538|
+
+
+
+``` r
 plot(eSDM_model$RasterPredictions)
 ```
+
+![plot of chunk current sdm threshold results](provenance-figs/current-sdm-threshold-results-1.png)
 
 We can view some of the model results; they are OK, but would benefit from using only a subset of the bioclim predictors to allow for `eDist` sampling upstream.
 It is a bit too generous in classifying areas as being possibly suitable habitat.
@@ -226,7 +252,8 @@ While this model would be unsuitable for applications, certain CRAN and GitHub c
 Using the beta coefficients from the model, we will rescale both the current and future climate scenario rasters.
 This will happen internally in the next function, but it is good to see the difference between the current and future scenarios to have an idea of expectations for the final results.
 
-```{r rescale rasters}
+
+``` r
 bio_current_rs <- RescaleRasters(
     model = eSDM_model$Model, 
     predictors = eSDM_model$Predictors,
@@ -235,6 +262,11 @@ bio_current_rs <- RescaleRasters(
     )
 
 plot(bio_current_rs$RescaledPredictors)
+```
+
+![plot of chunk rescale rasters](provenance-figs/rescale-rasters-1.png)
+
+``` r
 
 bio_future_rs <- rescaleFuture(
   eSDM_model$Model, 
@@ -247,20 +279,23 @@ bio_future_rs <- rescaleFuture(
 plot(bio_future_rs)
 ```
 
+![plot of chunk rescale rasters](provenance-figs/rescale-rasters-2.png)
+
 If any of the layers show as a single colour and 0, it means that glmnet shrunk them out of the model.
 
 Similar to how we differenced the rasters at the two time points above, we can take the absolute difference between the relevant raster layers to see where the largest changes occur.
 
-```{r rescaled raster difference }
+
+``` r
 difference_rs <- pct_diff(bio_current_rs$RescaledPredictors, bio_future_rs)
 plot(difference_rs)
 ```
 
+![plot of chunk rescaled raster difference](provenance-figs/rescaled-raster-difference-1.png)
+
 The above plot shows us the areas with the largest changes between current and predicted conditions.
 
-```{r remove rs differnce surfaces, echo = F}
-rm(difference_rs, bio_future_rs)
-```
+
 
 ### Cluster surfaces
 
@@ -268,7 +303,8 @@ Clusters can be identified using NbClust, which determines the optimal n using t
 To use NbClust, rather than manually specifying n, the argument `fixedClusters` needs to be set to FALSE.
 When using `PostProcessSDM`, the same `thresh metric` should be used as the one applied to `PredictiveProvenance`.
 
-```{r identify current clusters, message = FALSE, warning = FALSE}
+
+``` r
 threshold_rasts <- PostProcessSDM(
   rast_cont = eSDM_model$RasterPredictions, 
   test = eSDM_model$TestData,
@@ -280,7 +316,23 @@ threshold_rasts <- PostProcessSDM(
   )
 
 plot(threshold_rasts$FinalRasters)
+```
+
+![plot of chunk identify current clusters](provenance-figs/identify-current-clusters-1.png)
+
+``` r
 knitr::kable(threshold_rasts$Threshold$equal_sens_spec)
+```
+
+
+
+|         x|
+|---------:|
+| 0.5587411|
+
+
+
+``` r
 
 bmap + 
   geom_sf(data = 
@@ -290,15 +342,17 @@ bmap +
       ), fill = 'cornsilk'
     ) + 
     geom_sf(data = hemi) 
-
 ```
+
+![plot of chunk identify current clusters](provenance-figs/identify-current-clusters-2.png)
 
 We will use the `EnvironmentalBasedSample` to determine a suitable number of climate clusters for the current time period.
 When using EBS for predictive provencing also set the `coord_wt` parameter to a small value.
 This will remove the effect of the spatial clustering.
 Similar to PCNM, we cannot know the distribution of actual populations in the future.
 
-```{r EnvironmentalBasedSample, message=F, warning = F, results='hide'}
+
+``` r
 ENVIbs <- EnvironmentalBasedSample(
   pred_rescale = bio_current_rs$RescaledPredictors, 
   write2disk = FALSE, # we are not writing, but showing how to provide some arguments
@@ -315,7 +369,10 @@ ENVIbs <- EnvironmentalBasedSample(
   )
 ```
 
-```{r, message=F,warning=F}
+![plot of chunk EnvironmentalBasedSample](provenance-figs/EnvironmentalBasedSample-1.png)![plot of chunk EnvironmentalBasedSample](provenance-figs/EnvironmentalBasedSample-2.png)
+
+
+``` r
 bmap + 
   geom_sf(data = ENVIbs$Geometry, aes(fill = factor(ID))) + 
   geom_sf(data = hemi) + 
@@ -323,11 +380,14 @@ bmap +
   labs(fill = 'Cluster', title = 'Current')
 ```
 
+![plot of chunk unnamed-chunk-2](provenance-figs/unnamed-chunk-2-1.png)
+
 We can apply the current clustering to the future scenario.
 This will show us how and where the currently identified clusters would exist in the future geographic space.
 `ProjectClusters` is really the heart of this workflow; it requires the outputs from `elasticSDM`, `PostProcessSDM`, and `EnvironmentalBasedSample`.
 
-```{r classify future climate surface with clusters, warning = FALSE, message = FALSE}
+
+``` r
 future_clusts <- projectClusters(
   eSDM_object = eSDM_model, 
   current_clusters = ENVIbs,
@@ -340,13 +400,52 @@ future_clusts <- projectClusters(
 )
 ```
 
+![plot of chunk classify future climate surface with clusters](provenance-figs/classify-future-climate-surface-with-clusters-1.png)
+
+```
+*** : The Hubert index is a graphical method of determining the number of clusters.
+                In the plot of Hubert index, we seek a significant knee that corresponds to a 
+                significant increase of the value of the measure i.e the significant peak in Hubert
+                index second differences plot. 
+ 
+```
+
+![plot of chunk classify future climate surface with clusters](provenance-figs/classify-future-climate-surface-with-clusters-2.png)
+
+```
+*** : The D index is a graphical method of determining the number of clusters. 
+                In the plot of D index, we seek a significant knee (the significant peak in Dindex
+                second differences plot) that corresponds to a significant increase of the value of
+                the measure. 
+ 
+******************************************************************* 
+* Among all indices:                                                
+* 16 proposed 3 as the best number of clusters 
+* 1 proposed 8 as the best number of clusters 
+* 1 proposed 13 as the best number of clusters 
+* 2 proposed 20 as the best number of clusters 
+
+                   ***** Conclusion *****                            
+ 
+* According to the majority rule, the best number of clusters is  3 
+ 
+ 
+******************************************************************* 
+```
+
 However, our classifications cannot accommodate new climate conditions.
 We can identify these areas outside the training conditions for our SDM using MESS.
 Note that in these areas, our SDM is extrapolating, so its performance cannot be evaluated.
 However, it seems these may be suitable habitats, and we can plan for that scenario.
 
-```{r plot the mess surfaces,message=F,warning=F}
+
+``` r
 plot(future_clusts$mess)
+```
+
+![plot of chunk plot the mess surfaces](provenance-figs/plot-the-mess-surfaces-1.png)
+
+``` r
 bmap +
   geom_sf(data = 
     st_as_sf(terra::as.polygons(future_clusts$novel_mask)), 
@@ -354,9 +453,12 @@ bmap +
   labs(title = 'MESS regions')
 ```
 
+![plot of chunk plot the mess surfaces](provenance-figs/plot-the-mess-surfaces-2.png)
+
 Once we identify these areas, if they are sufficiently large, we can pass them to a new NbClust scenario, and it can cluster them anew.
 
-```{r identify additional clusters under future climate, message=F,warning=F}
+
+``` r
 current = bmap + 
   geom_sf(data = ENVIbs$Geometry, aes(fill = factor(ID))) +
   labs(title = 'Current', fill = 'Cluster') +
@@ -369,19 +471,43 @@ future = bmap +
 current + future
 ```
 
+![plot of chunk identify additional clusters under future climate](provenance-figs/identify-additional-clusters-under-future-climate-1.png)
+
 However, we also need to determine which current areas are most similar to these novel climate clusters.
 We can take values from both classifcation scenarios, cluster them, and identify which new climate clusters share branches with existing clusters.
 This is the method we employ to identify the most similar existing climate groups.
 
-```{r determine analog current climate clusters for the novel groups}
+
+``` r
 knitr::kable(future_clusts$novel_similarity)
 ```
+
+
+
+| novel_cluster_id| nearest_existing_id| avg_silhouette_width|
+|----------------:|-------------------:|--------------------:|
+|                7|                   5|            0.6484203|
+|                8|                   5|            0.4526463|
+|                9|                   6|            0.6565789|
+
+
 
 It is from these groups that we are most likely to collect germplasm relevant to the future scenarios.
 
 We can also take a very quick look at how cluster sizes change between the scenarios.
-```{r cluster changes}
+
+``` r
 future_clusts$changes
+  cluster_id current_area_km2 future_area_km2 area_change_pct centroid_shift_km
+1          1        57033.044       1682.5026       -97.04995         1073.6372
+2          2        84005.596      30775.5126       -63.36493          448.7036
+3          3       127441.471      20705.7535       -83.75273          707.5583
+4          4        15559.119          0.0000      -100.00000                NA
+5          5         3940.961     111330.4101      2724.95579          469.5828
+6          6         1859.588      10189.5704       447.94782          447.9418
+7          7            0.000       3449.1202              NA                NA
+8          8            0.000       3089.3584              NA                NA
+9          9            0.000        765.7422              NA                NA
 ```
 
 ## Conclusion 
