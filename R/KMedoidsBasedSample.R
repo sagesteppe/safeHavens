@@ -75,12 +75,14 @@
 #'  rm(dist_mat, df, n_sites, uncertain_sites, dists2c)
 #'
 #'  # small quick run
-#'    system.time(
+#'    system.time( ## simple timing of the run. 
+#'  
 #'      res <- KMedoidsBasedSample(  ## reduce some parameters for faster run.
 #'        input_data = test_data,
 #'        n_bootstrap = 99,
 #'        n_local_search_iter = 50,
-#'        n_restarts = 2
+#'        n_restarts = 2,
+#'        verbose = FALSE
 #'      )
 #'    )
 #'
@@ -97,7 +99,7 @@
 #'    geom_point() +
 #'  #  ggrepel::geom_label_repel(aes(label = site_id), size = 4) +
 #'    theme_minimal() +
-#'    labs(main = 'Priority Selection Status of Sites')
+#'    labs(title = 'Priority Selection Status of Sites')
 #'
 #' ### order of sampling priority ranking plot.
 #'  ggplot(data = res$input_data,
@@ -171,7 +173,10 @@ KMedoidsBasedSample <- function(
 
   all_solutions <- vector("list", n_bootstrap)
   # Bootstrap loop
-  pb <- utils::txtProgressBar(min = 0, max = n_bootstrap, style = 3)
+  if (verbose) {
+    pb <- utils::txtProgressBar(min = 0, max = n_bootstrap, style = 3)
+    on.exit(close(pb), add = TRUE)   # replaces close(pb) after the loop
+  }
 
   for (b in seq_len(n_bootstrap)) {
     # sub-sample the data for the bootstrap.
@@ -206,9 +211,8 @@ KMedoidsBasedSample <- function(
       )
     }
 
-    utils::setTxtProgressBar(pb, b)
+    if (verbose) utils::setTxtProgressBar(pb, b)
   }
-  close(pb)
   ##### identify the set of sites found to be the most stable #####
 
   # Identify most stable combination
