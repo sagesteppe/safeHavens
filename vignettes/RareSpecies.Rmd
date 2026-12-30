@@ -164,7 +164,7 @@ st <- system.time( {
 
       input_data = test_data,
       n = 5,
-      n_bootstrap = 10,
+      n_bootstrap = 50,
       dropout_prob = 0.1,
       n_local_search_iter = 10,
       n_restarts = 2
@@ -262,7 +262,7 @@ As mentioned, instead of using geographic distance, we can use environmental dis
 An analyst should only consider variables they know are relevant to the species distribution for this purpose.
 However, for the sake of the example, we will feed in the full stack of environmental variables available from the dismo package.
 
-### extract prep environmental distances 
+### extract and prep environmental distances 
 
 First, to facilitate environmental distance calculations, we read in the required raster layers.
 
@@ -336,13 +336,14 @@ test_data <- list(
 
 st <- system.time( 
   {
-    env_res <- KMedoidsBasedSample(  ## reduce some parameters for shorter run time.
+    env_res <- KMedoidsBasedSample( 
       input_data = test_data,
       n = 5,
-      n_bootstrap = 10,
+      n_bootstrap = 50,
       dropout_prob = 0.1,
       n_local_search_iter = 50,
-      n_restarts = 2
+      n_restarts = 2,
+      distance_type = 'environmental'
     )
   }
 )
@@ -350,21 +351,20 @@ st <- system.time(
 rm(dist_mat, env_dist_mat)
 ```
 
-This run takes longer than the runs with only the geographic distance matrix.
-
 ```{r}
 knitr::kable(st)
 ```
-
-The environmental distance run takes about 10 seconds longer.
 
 ```{r}
 knitr::kable(head(env_res$stability_score))
 ```
 
-The overall stability score is similar to that of the geographic score.
-When you view the plots, you will see that a handful of sites in close proximity to the selected sites would have served as nearly equivalent substitutes.
-A few areas have dropped out of priority sampling based on this method, but in general, the results are pretty similar - the relationship between geographic and environmental distance is somewhat strong in this landscape.
+The stability score is higher than that of the geographic run, but low in both.
+It only counts runs which return exactly the same set of sites, so swapping a single site for a close alternative lowers it; the co-occurrence strength of individual sites is often more informative.
+The selected sites differ considerably from the geographic run; only the required site is shared.
+The sites in Bolivia, Panama, Peru, and Brazil are no longer selected, and are replaced by sites in western Colombia, coastal Ecuador, and southern Venezuela.
+In this landscape, geographic and environmental distances between sites are essentially uncorrelated, so nearby sites can occupy quite different environments, and distant sites similar ones.
+The choice of distance matrix therefore matters, and should reflect which type of variation the collection is meant to capture.
 
 ```{r }
 map + 
