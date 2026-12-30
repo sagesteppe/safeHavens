@@ -153,3 +153,93 @@ test_that("jitter_coords handles zero and NA uncertainty", {
   expect_equal(j$jittered_lat, c(0, 1))
   expect_equal(j$jittered_lon, c(0, 1))
 })
+
+# small deterministic input for the `verbose` and jitter tests
+kmedoids_test_data <- function() {
+  df <- data.frame(
+    site_id = 1:6,
+    lat = c(0, 1, 2, 5, 6, 9),
+    lon = c(0, 2, 1, 6, 5, 9),
+    required = c(TRUE, rep(FALSE, 5)),
+    coord_uncertainty = 0
+  )
+
+  dist_mat <- sapply(seq_len(nrow(df)), function(i) {
+    greatCircleDistance(df$lat[i], df$lon[i], df$lat, df$lon)
+  })
+
+  list(distances = dist_mat, sites = df)
+}
+
+test_that("verbose = FALSE is silent", {
+
+  expect_silent(
+    KMedoidsBasedSample(
+      kmedoids_test_data(),
+      n = 2,
+      n_bootstrap = 3,
+      n_restarts = 1,
+      verbose = FALSE
+    )
+  )
+})
+
+test_that("verbose = TRUE prints run settings and a completed progress bar", {
+
+  out <- capture.output(
+    res <- KMedoidsBasedSample(
+      kmedoids_test_data(),
+      n = 2,
+      n_bootstrap = 3,
+      n_restarts = 1,
+      verbose = TRUE
+    )
+  )
+  out <- paste(out, collapse = "\n")
+
+  expect_match(
+    out,
+    "Sites: 6 | Seeds: 1 | Requested: 2 | Coord. Uncertain: 0 | BS Replicates: 3",
+    fixed = TRUE
+  )
+  expect_match(out, "100%", fixed = TRUE)
+})
+
+test_that("verbose does not alter the results", {
+
+  run <- function(verbose) {
+    set.seed(42)
+    KMedoidsBasedSample(
+      kmedoids_test_data(),
+      n = 2,
+      n_bootstrap = 5,
+      dropout_prob = 0.2, # drop a site per replicate, so that the RNG is used
+      n_restarts = 1,
+      verbose = verbose
+    )
+  }
+
+  quiet <- run(FALSE)
+  capture.output(loud <- run(TRUE))
+
+  expect_identical(loud, quiet)
+})
+
+test_that("update_distances_jitter moves only the uncertain sites", {
+
+  set.seed(1)
+  input <- kmedoids_test_data()
+  input$sites$coord_uncertainty[2] <- 50000 # meters
+
+  res <- update_distances_jitter(input$distances, input$sites, uncertain_idx = 2)
+
+  # distances to and from the uncertain site change, by no more than its uncertainty
+  shift <- abs(res[2, -2] - input$distances[2, -2])
+  expect_true(all(shift > 0))
+  expect_true(all(shift <= 50 * 1.01)) # km, small tolerance for degree conversion
+  expect_equal(res, t(res))
+  expect_equal(res[2, 2], 0)
+
+  # distances among all other sites are untouched
+  expect_equal(res[-2, -2], input$distances[-2, -2])
+})

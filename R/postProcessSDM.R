@@ -50,7 +50,6 @@ PostProcessSDM <- function(
   m <- matrix(
     # use this to reclassiy data to a binary raster
     c(
-      # but more simply, turn the absences into NA for easier masking later on?
       0,
       cut,
       NA,

@@ -84,6 +84,7 @@
 #'        n_restarts = 2,
 #'        verbose = FALSE
 #'      )
+#' 
 #'    )
 #'
 #' ### first selected
@@ -462,11 +463,8 @@ update_distances_jitter <- function(
       uncertainty_m = sites_df$coord_uncertainty[uncertain_idx]
     )
 
-    # only replace if jitter returned non-empty output
-    if (length(j$lat) > 0) {
-      coords_boot$lat[uncertain_idx] <- j$lat
-      coords_boot$lon[uncertain_idx] <- j$lon
-    }
+    coords_boot$lat[uncertain_idx] <- j$jittered_lat
+    coords_boot$lon[uncertain_idx] <- j$jittered_lon
   }
   # recompute primary distance matrix
   for (i in uncertain_idx) {
