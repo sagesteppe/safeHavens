@@ -65,56 +65,56 @@ polygons <- c("PolygonBasedSample", "PrioritizeSample")
 tab <- rbind(
   fn_row(
     "Geographic", "PointBasedSample",
-    "Lays a regular grid of points over the species range and grows a polygon around each one. A fast option which needs only a range map, and suits ranges with simple, continuous shapes.",
+    "Lays a regular grid of points over the species range and grows a polygon around each one. Needs only a range map; suits simple, continuous ranges.",
     optional = "PrioritizeSample", vignette = "GettingStarted"
   ),
   fn_row(
     "Geographic", "EqualAreaSample",
-    "Splits the species range into n polygons of similar size using k-means clustering. Use it when each collection should represent about the same amount of land; needs only a range map.",
+    "Splits the species range into n polygons of similar size using k-means. Use it when collections should represent similar amounts of land.",
     optional = "PrioritizeSample", vignette = "GettingStarted"
   ),
   fn_row(
     "Geographic", "OpportunisticSample",
-    "Designs new collection areas around the collections you already hold. Use it to fill the geographic gaps in an existing set of accessions, without starting the sampling scheme over.",
+    "Designs new collection areas around the collections you already hold. Use it to fill the geographic gaps in an existing set of accessions.",
     optional = "PrioritizeSample", vignette = "GettingStarted"
   ),
   fn_row(
     "Geographic", "IBDBasedSample",
-    "Clusters the species range by great circle distance, reflecting isolation by distance. Suits patchy or disjunct ranges, where gaps between populations should separate collection areas.",
+    "Clusters the species range by great circle distance, reflecting isolation by distance. Suits patchy ranges.",
     optional = "PrioritizeSample", vignette = "GettingStarted"
   ),
   fn_row(
     "Geographic", "KMedoidsBasedSample",
-    "Selects and ranks individual populations of a rare species, allowing for uncertain coordinates and missing sites. Accepts a geographic or an environmental distance matrix between sites.",
+    "Selects and ranks populations of rare species, allowing uncertain coordinates and missing sites. Accepts geographic or environmental distances.",
     required = "greatCircleDistance", vignette = "RareSpecies"
   ),
   fn_row(
     "Resistance", "IBRSurface",
-    "Clusters the species range by the cost of moving across the landscape, e.g. over water or rough terrain. Use it when barriers, rather than distance alone, are likely to limit gene flow.",
+    "Clusters the species range by landscape resistance. Use it when barriers, rather than distance alone, are likely to limit gene flow.",
     required = "populationResistance", optional = polygons,
     vignette = "IsolationByResistance"
   ),
   fn_row(
     "Environmental", "elasticSDM",
-    "Fits a species distribution model by elastic net regression. Its coefficients weight the environmental variables which are then used to cluster the range into areas of similar habitat.",
+    "Fits an SDM by elastic net regression. Its coefficients weight the environmental variables used to cluster the range into similar habitats.",
     required = c("PostProcessSDM", "RescaleRasters", "EnvironmentalBasedSample"),
     optional = polygons, vignette = "SpeciesDistributionModels"
   ),
   fn_row(
     "Environmental", "bayesianSDM",
-    "Fits a Bayesian species distribution model with a spatial effect. Clustering over posterior draws then shows where the environmental clusters are stable, and where they are uncertain.",
+    "Fits a Bayesian SDM with a spatial effect. Clustering over posterior draws shows where environmental clusters are stable or uncertain.",
     required = c("PostProcessSDM", "RescaleRasters_bayes", "PosteriorCluster"),
     optional = polygons, vignette = "BayesianApproaches"
   ),
   fn_row(
     "Environmental", "projectClusters",
-    "Predictive provenance: maps the current environmental clusters from the elastic net workflow onto a future climate, flags novel climates, and reports how each cluster shifts in space.",
+    "Predictive provenance: maps current elastic net clusters onto a climate scenario, flags novel climates, and reports cluster shifts.",
     required = c("elasticSDM", "PostProcessSDM", "RescaleRasters", "EnvironmentalBasedSample"),
     optional = polygons, vignette = "PredictiveProvenance"
   ),
   fn_row(
     "Environmental", "projectClustersBayes",
-    "Predictive provenance for the Bayesian workflow: maps posterior clusters onto a future climate, flags novel climates, and shows how stable each cluster assignment is across the draws.",
+    "Bayesian predictive provenance: maps posterior clusters onto a climate scenario, flags novel climates, and calculates cluster stability.",
     required = c("bayesianSDM", "PostProcessSDM", "RescaleRasters_bayes", "PosteriorCluster"),
     optional = polygons, vignette = "BayesianApproaches"
   )
@@ -126,7 +126,7 @@ n_char <- nchar(tab$usage)
 exports <- sub("^export\\((.*)\\)$", "\\1", grep("^export\\(", readLines("NAMESPACE"), value = TRUE))
 
 stopifnot(
-  "usage must be 150-200 characters" = all(n_char >= 150 & n_char <= 200),
+  "usage must be 100-150 characters" = all(n_char >= 100 & n_char <= 150),
   "function is not exported" = all(used %in% exports),
   "function has no colour" = all(used %in% names(fn_class)),
   "function has no help page" = all(file.exists(file.path("man", paste0(used, ".Rd")))),

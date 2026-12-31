@@ -97,8 +97,11 @@ PrioritizeSample <- function(
     # now chop up the sampling domain
     sf::st_agr(ctrlPts[[i]]) <- 'constant'
     vorons[[i]] <- sf::st_voronoi(sf::st_union(ctrlPts[[i]]))
+    # GEOS occasionally returns a self-intersecting voronoi cell from the
+    # regularly spaced points, which makes st_intersection throw a
+    # TopologyException; so repair the cells before intersecting, not only after.
     vorons[[i]] <- sf::st_intersection(
-      sf::st_cast(vorons[[i]]),
+      sf::st_make_valid(sf::st_cast(vorons[[i]])),
       sf::st_union(x[i, ])
     )
     vorons[[i]] <- sf::st_make_valid(vorons[[i]])
@@ -127,14 +130,20 @@ PrioritizeSample <- function(
   sample_levels <- lapply(vorons, melt)
 
   ### now perform the prioritization ordering of each seed zone.
-  polygon_orders <- order_by_distance_variance(x, metric = metric)
-  SampleOrder = rep(polygon_orders[x[['ID']]], each = n_breaks)
+  # order_by_distance_variance returns the rows of x in the order to visit them;
+  # order() inverts this to give each row its position in that sequence.
+  visit_rank <- order(order_by_distance_variance(x, metric = metric))
+  # a unit has fewer than n_breaks levels if no points fall in one of its bands
+  SampleOrder <- rep(
+    visit_rank,
+    times = vapply(sample_levels, nrow, integer(1))
+  )
 
   ## df, and geometry containing the rough positions to sample in
   sample_levels <- Map(
     cbind,
     sample_levels,
-    ID = (seq_along(length(sample_levels)))
+    ID = if (is.null(x[['ID']])) seq_len(nrow(x)) else x[['ID']]
   ) |>
     dplyr::bind_rows() |>
     dplyr::mutate(SampleOrder = SampleOrder) |>
