@@ -27,9 +27,9 @@ Note that the results will return a rank of prioritization for all sites in the 
 
 \item{dropout_prob}{Probability of dropping non-seed sites in each bootstrap replicate, give how few sites there are generally keep under 0.2. Set to 0 to disable dropout.}
 
-\item{n_local_search_iter}{Number of local search iterations per restart.}
+\item{n_local_search_iter}{Maximum number of local search iterations (passes looking for better swaps) per restart. The search stops sooner once no swap improves the solution.}
 
-\item{n_restarts}{Number of random restarts per bootstrap replicate.}
+\item{n_restarts}{Number of starts per bootstrap replicate. The first uses the PAM solution, any others begin from random sites, and the best result is kept.}
 
 \item{verbose}{Whether to print progress information. Will print a message on run settings, and a progress bar for the bootstraps.}
 
@@ -102,13 +102,16 @@ library(ggplot2)
  rm(dist_mat, df, n_sites, uncertain_sites, dists2c)
 
  # small quick run
-   system.time(
+   system.time( ## simple timing of the run. 
+ 
      res <- KMedoidsBasedSample(  ## reduce some parameters for faster run.
        input_data = test_data,
        n_bootstrap = 99,
        n_local_search_iter = 50,
-       n_restarts = 2
+       n_restarts = 2,
+       verbose = FALSE
      )
+
    )
 
 ### first selected
@@ -124,7 +127,7 @@ library(ggplot2)
    geom_point() +
  #  ggrepel::geom_label_repel(aes(label = site_id), size = 4) +
    theme_minimal() +
-   labs(main = 'Priority Selection Status of Sites')
+   labs(title = 'Priority Selection Status of Sites')
 
 ### order of sampling priority ranking plot.
  ggplot(data = res$input_data,

@@ -26,8 +26,8 @@
 #' Note that the results will return a rank of prioritization for all sites in the data.
 #' @param n_bootstrap Number of bootstrap replicates to perform.
 #' @param dropout_prob Probability of dropping non-seed sites in each bootstrap replicate, give how few sites there are generally keep under 0.2. Set to 0 to disable dropout.
-#' @param n_local_search_iter Number of local search iterations per restart.
-#' @param n_restarts Number of random restarts per bootstrap replicate.
+#' @param n_local_search_iter Maximum number of local search iterations (passes looking for better swaps) per restart. The search stops sooner once no swap improves the solution.
+#' @param n_restarts Number of starts per bootstrap replicate. The first uses the PAM solution, any others begin from random sites, and the best result is kept.
 #' @param verbose Whether to print progress information. Will print a message on run settings, and a progress bar for the bootstraps.
 #' @param distance_type Character. Defaults to 'geographic', otherwise 'environmental'.
 #' If geographic and coordinate uncertainty is greater than `min_jitter_dist` then coordinate jittering will be performed.
@@ -136,6 +136,16 @@ KMedoidsBasedSample <- function(
     sites_df$required <- FALSE
   }
   seeds <- which(sites_df$required)
+
+  if (length(seeds) > n) {
+    stop(
+      sprintf(
+        "Number of required sites (%d) exceeds the number of sites requested, n (%d).",
+        length(seeds),
+        n
+      )
+    )
+  }
 
   ## if no sites are certain, explicitly mention that no sites are certain
   if (!"certain" %in% names(sites_df)) {
@@ -331,7 +341,21 @@ greatCircleDistance <- function(lat1, lon1, lat2, lon2) {
 }
 
 
-# Single bootstrap iteration
+#' Solve site selection for a single bootstrap replicate
+#'
+#' @description
+#' Jitters uncertain coordinates (geographic distances only), subsets to the sites
+#' which survived dropout, and solves for `n` medoids with `pam_fixed`.
+#'
+#' Swapping medoids one at a time can stall in a local optimum, where no single swap
+#' helps but a different set of sites would be better. Restarts guard against this:
+#' the first begins from the `cluster::pam` solution, and later ones from random sets of
+#' non-required sites. The lowest cost solution is returned.
+#'
+#' @returns A list with 'solution' (row indices of the selected sites), and
+#' 'objective' (the negative total cost, so that higher is better).
+#' @keywords internal
+#' @noRd
 run_bootstrap_iteration <- function(
   distances,
   sites_df,
@@ -360,49 +384,26 @@ run_bootstrap_iteration <- function(
   best_solution <- NULL
   best_objective <- -Inf
 
+  # filter sites for opportunities.
+  available_idx <- available_sites
+  dist_boot_filtered <- dist_boot[available_idx, available_idx, drop = FALSE]
+  seeds_in_filtered <- which(available_idx %in% seeds)
+
+  # non-required sites, and how many of them are needed to reach n
+  free <- setdiff(seq_along(available_idx), seeds_in_filtered)
+  n_free <- max(0, n - length(seeds_in_filtered))
+
   # Multi-restart optimization
   for (restart in seq_len(n_restarts)) {
-    # filter sites for opportunities.
-    available_idx <- available_sites
-    dist_boot_filtered <- dist_boot[available_idx, available_idx, drop = FALSE]
-
-    seeds_in_filtered <- which(available_idx %in% seeds)
+    # the first start is the (deterministic) PAM solution, the rest are random
+    init <- if (restart == 1) NULL else free[sample.int(length(free), n_free)]
 
     pam_result <- pam_fixed(
       dist_matrix = dist_boot_filtered,
       k = n,
-      fixed_ids = seeds_in_filtered
-    )
-    current_solution <- available_idx[pam_result$medoids]
-    current_objective <- -pam_result$total_cost
-
-    # Track best across restarts
-    if (current_objective > best_objective) {
-      best_solution <- current_solution
-      best_objective <- current_objective
-    }
-  }
-
-  list(
-    solution = best_solution,
-    objective = best_objective
-  )
-
-  best_solution <- NULL
-  best_objective <- -Inf
-
-  # Multi-restart optimization
-  for (restart in seq_len(n_restarts)) {
-    # filter sites for opportunities.
-    available_idx <- available_sites
-    dist_boot_filtered <- dist_boot[available_idx, available_idx, drop = FALSE]
-
-    seeds_in_filtered <- which(available_idx %in% seeds)
-
-    pam_result <- pam_fixed(
-      dist_matrix = dist_boot_filtered,
-      k = n,
-      fixed_ids = seeds_in_filtered
+      fixed_ids = seeds_in_filtered,
+      init = init,
+      max_iter = n_local_search_iter
     )
     current_solution <- available_idx[pam_result$medoids]
     current_objective <- -pam_result$total_cost
@@ -484,14 +485,37 @@ update_distances_jitter <- function(
 }
 
 
-# PAM with fixed medoids
-pam_fixed <- function(dist_matrix, k, fixed_ids) {
+#' Partitioning around medoids, with some medoids fixed
+#'
+#' @description
+#' `cluster::pam` cannot force sites into the solution, so required sites would be
+#' dropped whenever others fit better. Here required sites are always medoids, and
+#' only the remaining medoids are swapped to reduce the total distance from every site
+#' to its nearest medoid.
+#'
+#' @param dist_matrix Square matrix of distances between sites.
+#' @param k Number of medoids, including the fixed ones.
+#' @param fixed_ids Indices of sites which must be medoids.
+#' @param init Indices of starting medoids. If NULL, starts from `cluster::pam`.
+#' @param max_iter Maximum number of passes through the medoids to look for swaps.
+#' @keywords internal
+#' @noRd
+pam_fixed <- function(
+  dist_matrix,
+  k,
+  fixed_ids,
+  init = NULL,
+  max_iter = Inf
+) {
   dist_matrix <- as.matrix(dist_matrix)
   n <- nrow(dist_matrix)
 
-  # Initialize with PAM, then ensure fixed sites are included
-  init_pam <- cluster::pam(stats::as.dist(dist_matrix), k)$medoids
-  init <- setdiff(as.integer(init_pam), fixed_ids)
+  # Initialize with PAM unless given a start, then ensure fixed sites are included
+  if (is.null(init)) {
+    # id.med holds positions; $medoids holds labels if dist_matrix has dimnames
+    init <- cluster::pam(stats::as.dist(dist_matrix), k)$id.med
+  }
+  init <- setdiff(init, fixed_ids)
   init <- head(init, k - length(fixed_ids))
 
   medoids <- unique(c(fixed_ids, init))
@@ -509,7 +533,9 @@ pam_fixed <- function(dist_matrix, k, fixed_ids) {
 
   # Swap optimization loop
   improved <- TRUE
-  while (improved) {
+  iter <- 0
+  while (improved && iter < max_iter) {
+    iter <- iter + 1
     improved <- FALSE
     for (m in medoids) {
       if (m %in% fixed_ids) {

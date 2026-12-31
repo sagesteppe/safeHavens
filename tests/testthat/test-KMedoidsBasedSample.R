@@ -243,3 +243,17 @@ test_that("update_distances_jitter moves only the uncertain sites", {
   # distances among all other sites are untouched
   expect_equal(res[-2, -2], input$distances[-2, -2])
 })
+
+test_that("more required sites than n is an error, but as many as n is not", {
+
+  input <- kmedoids_test_data()
+  input$sites$required[1:3] <- TRUE
+
+  expect_error(
+    KMedoidsBasedSample(input, n = 2, n_bootstrap = 1, verbose = FALSE),
+    "required sites \\(3\\) exceeds"
+  )
+
+  res <- KMedoidsBasedSample(input, n = 3, n_bootstrap = 2, verbose = FALSE)
+  expect_setequal(res$selected_sites, 1:3)
+})
