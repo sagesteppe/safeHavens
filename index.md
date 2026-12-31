@@ -122,6 +122,14 @@ class L rareColor
 class H,V,W ibrColor
 ```
 
+### Main functions
+
+The functions which start each workflow, and the related functions
+needed to complete it, in the order they are run. Colours match the flow
+chart above.
+
+[TABLE]
+
 ## Acknowledgements
 
 Edzer Pebesma, and Krzysztof Dyba for help with seamless installations

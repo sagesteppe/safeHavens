@@ -276,6 +276,125 @@ class N decisionColor
 class L rareColor
 class H,V,W ibrColor</code></pre>
 </div>
+<div class="section level3">
+<h3 id="main-functions">Main functions<a class="anchor" aria-label="anchor" href="#main-functions"></a>
+</h3>
+<p>The functions which start each workflow, and the related functions needed to complete it, in the order they are run. Colours match the flow chart above.</p>
+<table class="table">
+<colgroup>
+<col width="25%">
+<col width="25%">
+<col width="25%">
+<col width="25%">
+</colgroup>
+<thead><tr>
+<th>Function</th>
+<th>Usage                                      </th>
+<th>Related functions</th>
+<th>Vignette</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>
+<img src="reference/figures/swatch-geo.svg" alt=""><a href="https://sagesteppe.github.io/safeHavens/reference/PointBasedSample.html"><code>PointBasedSample</code></a>
+</td>
+<td>Lays a regular grid of points over the species range and grows a polygon around each one. Needs only a range map; suits simple, continuous ranges.</td>
+<td>
+<em>Optional:</em> <a href="https://sagesteppe.github.io/safeHavens/reference/PrioritizeSample.html"><code>PrioritizeSample</code></a>
+</td>
+<td><a href="https://sagesteppe.github.io/safeHavens/articles/GettingStarted.html">Getting Started</a></td>
+</tr>
+<tr>
+<td>
+<img src="reference/figures/swatch-geo.svg" alt=""><a href="https://sagesteppe.github.io/safeHavens/reference/EqualAreaSample.html"><code>EqualAreaSample</code></a>
+</td>
+<td>Splits the species range into n polygons of similar size using k-means. Use it when collections should represent similar amounts of land.</td>
+<td>
+<em>Optional:</em> <a href="https://sagesteppe.github.io/safeHavens/reference/PrioritizeSample.html"><code>PrioritizeSample</code></a>
+</td>
+<td><a href="https://sagesteppe.github.io/safeHavens/articles/GettingStarted.html">Getting Started</a></td>
+</tr>
+<tr>
+<td>
+<img src="reference/figures/swatch-geo.svg" alt=""><a href="https://sagesteppe.github.io/safeHavens/reference/OpportunisticSample.html"><code>OpportunisticSample</code></a>
+</td>
+<td>Designs new collection areas around the collections you already hold. Use it to fill the geographic gaps in an existing set of accessions.</td>
+<td>
+<em>Optional:</em> <a href="https://sagesteppe.github.io/safeHavens/reference/PrioritizeSample.html"><code>PrioritizeSample</code></a>
+</td>
+<td><a href="https://sagesteppe.github.io/safeHavens/articles/GettingStarted.html">Getting Started</a></td>
+</tr>
+<tr>
+<td>
+<img src="reference/figures/swatch-geo.svg" alt=""><a href="https://sagesteppe.github.io/safeHavens/reference/IBDBasedSample.html"><code>IBDBasedSample</code></a>
+</td>
+<td>Clusters the species range by great circle distance, reflecting isolation by distance. Suits patchy ranges.</td>
+<td>
+<em>Optional:</em> <a href="https://sagesteppe.github.io/safeHavens/reference/PrioritizeSample.html"><code>PrioritizeSample</code></a>
+</td>
+<td><a href="https://sagesteppe.github.io/safeHavens/articles/GettingStarted.html">Getting Started</a></td>
+</tr>
+<tr>
+<td>
+<img src="reference/figures/swatch-rare.svg" alt=""><a href="https://sagesteppe.github.io/safeHavens/reference/KMedoidsBasedSample.html"><code>KMedoidsBasedSample</code></a>
+</td>
+<td>Selects and ranks populations of rare species, allowing uncertain coordinates and missing sites. Accepts geographic or environmental distances.</td>
+<td><a href="https://sagesteppe.github.io/safeHavens/reference/greatCircleDistance.html"><code>greatCircleDistance</code></a></td>
+<td><a href="https://sagesteppe.github.io/safeHavens/articles/RareSpecies.html">Rare Species Sampling Schema</a></td>
+</tr>
+<tr>
+<td>
+<img src="reference/figures/swatch-ibr.svg" alt=""><a href="https://sagesteppe.github.io/safeHavens/reference/IBRSurface.html"><code>IBRSurface</code></a>
+</td>
+<td>Clusters the species range by landscape resistance. Use it when barriers, rather than distance alone, are likely to limit gene flow.</td>
+<td>
+<a href="https://sagesteppe.github.io/safeHavens/reference/populationResistance.html"><code>populationResistance</code></a><br><em>Optional:</em> <a href="https://sagesteppe.github.io/safeHavens/reference/PolygonBasedSample.html"><code>PolygonBasedSample</code></a>, <a href="https://sagesteppe.github.io/safeHavens/reference/PrioritizeSample.html"><code>PrioritizeSample</code></a>
+</td>
+<td><a href="https://sagesteppe.github.io/safeHavens/articles/IsolationByResistance.html">Isolation By Resistance</a></td>
+</tr>
+<tr>
+<td>
+<img src="reference/figures/swatch-env.svg" alt=""><a href="https://sagesteppe.github.io/safeHavens/reference/elasticSDM.html"><code>elasticSDM</code></a>
+</td>
+<td>Fits an SDM by elastic net regression. Its coefficients weight the environmental variables used to cluster the range into similar habitats.</td>
+<td>
+<a href="https://sagesteppe.github.io/safeHavens/reference/PostProcessSDM.html"><code>PostProcessSDM</code></a>, <a href="https://sagesteppe.github.io/safeHavens/reference/RescaleRasters.html"><code>RescaleRasters</code></a>, <a href="https://sagesteppe.github.io/safeHavens/reference/EnvironmentalBasedSample.html"><code>EnvironmentalBasedSample</code></a><br><em>Optional:</em> <a href="https://sagesteppe.github.io/safeHavens/reference/PolygonBasedSample.html"><code>PolygonBasedSample</code></a>, <a href="https://sagesteppe.github.io/safeHavens/reference/PrioritizeSample.html"><code>PrioritizeSample</code></a>
+</td>
+<td><a href="https://sagesteppe.github.io/safeHavens/articles/SpeciesDistributionModels.html">Species Distribution Models</a></td>
+</tr>
+<tr>
+<td>
+<img src="reference/figures/swatch-env.svg" alt=""><a href="https://sagesteppe.github.io/safeHavens/reference/bayesianSDM.html"><code>bayesianSDM</code></a>
+</td>
+<td>Fits a Bayesian SDM with a spatial effect. Clustering over posterior draws shows where environmental clusters are stable or uncertain.</td>
+<td>
+<a href="https://sagesteppe.github.io/safeHavens/reference/PostProcessSDM.html"><code>PostProcessSDM</code></a>, <a href="https://sagesteppe.github.io/safeHavens/reference/RescaleRasters_bayes.html"><code>RescaleRasters_bayes</code></a>, <a href="https://sagesteppe.github.io/safeHavens/reference/PosteriorCluster.html"><code>PosteriorCluster</code></a><br><em>Optional:</em> <a href="https://sagesteppe.github.io/safeHavens/reference/PolygonBasedSample.html"><code>PolygonBasedSample</code></a>, <a href="https://sagesteppe.github.io/safeHavens/reference/PrioritizeSample.html"><code>PrioritizeSample</code></a>
+</td>
+<td><a href="https://sagesteppe.github.io/safeHavens/articles/BayesianApproaches.html">Bayesian Approaches</a></td>
+</tr>
+<tr>
+<td>
+<img src="reference/figures/swatch-env.svg" alt=""><a href="https://sagesteppe.github.io/safeHavens/reference/projectClusters.html"><code>projectClusters</code></a>
+</td>
+<td>Predictive provenance: maps current elastic net clusters onto a climate scenario, flags novel climates, and reports cluster shifts.</td>
+<td>
+<a href="https://sagesteppe.github.io/safeHavens/reference/elasticSDM.html"><code>elasticSDM</code></a>, <a href="https://sagesteppe.github.io/safeHavens/reference/PostProcessSDM.html"><code>PostProcessSDM</code></a>, <a href="https://sagesteppe.github.io/safeHavens/reference/RescaleRasters.html"><code>RescaleRasters</code></a>, <a href="https://sagesteppe.github.io/safeHavens/reference/EnvironmentalBasedSample.html"><code>EnvironmentalBasedSample</code></a><br><em>Optional:</em> <a href="https://sagesteppe.github.io/safeHavens/reference/PolygonBasedSample.html"><code>PolygonBasedSample</code></a>, <a href="https://sagesteppe.github.io/safeHavens/reference/PrioritizeSample.html"><code>PrioritizeSample</code></a>
+</td>
+<td><a href="https://sagesteppe.github.io/safeHavens/articles/PredictiveProvenance.html">Predictive Provenance</a></td>
+</tr>
+<tr>
+<td>
+<img src="reference/figures/swatch-env.svg" alt=""><a href="https://sagesteppe.github.io/safeHavens/reference/projectClustersBayes.html"><code>projectClustersBayes</code></a>
+</td>
+<td>Bayesian predictive provenance: maps posterior clusters onto a climate scenario, flags novel climates, and calculates cluster stability.</td>
+<td>
+<a href="https://sagesteppe.github.io/safeHavens/reference/bayesianSDM.html"><code>bayesianSDM</code></a>, <a href="https://sagesteppe.github.io/safeHavens/reference/PostProcessSDM.html"><code>PostProcessSDM</code></a>, <a href="https://sagesteppe.github.io/safeHavens/reference/RescaleRasters_bayes.html"><code>RescaleRasters_bayes</code></a>, <a href="https://sagesteppe.github.io/safeHavens/reference/PosteriorCluster.html"><code>PosteriorCluster</code></a><br><em>Optional:</em> <a href="https://sagesteppe.github.io/safeHavens/reference/PolygonBasedSample.html"><code>PolygonBasedSample</code></a>, <a href="https://sagesteppe.github.io/safeHavens/reference/PrioritizeSample.html"><code>PrioritizeSample</code></a>
+</td>
+<td><a href="https://sagesteppe.github.io/safeHavens/articles/BayesianApproaches.html">Bayesian Approaches</a></td>
+</tr>
+</tbody>
+</table>
+</div>
 </div>
 <div class="section level2">
 <h2 id="acknowledgements">Acknowledgements<a class="anchor" aria-label="anchor" href="#acknowledgements"></a>

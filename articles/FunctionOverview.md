@@ -75,6 +75,13 @@ click T "../reference/PosteriorCluster.html" "PosteriorCluster"
 click U2 "../reference/projectClustersBayes.html" "projectClustersBayes"
 ```
 
+## Main functions
+
+The functions which start each workflow, and the others needed to
+complete it. Function names link to their documentation.
+
+[TABLE]
+
 ## Reading the diagram
 
 **Colours** group functions by sampling approach:

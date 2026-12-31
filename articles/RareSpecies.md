@@ -152,15 +152,15 @@ st <- system.time( {
 
       input_data = test_data,
       n = 5,
-      n_bootstrap = 10,
+      n_bootstrap = 50,
       dropout_prob = 0.1,
       n_local_search_iter = 10,
       n_restarts = 2
     )
   }
 )
-Sites: 116 | Seeds: 1 | Requested: 5 | Coord. Uncertain: 19 | BS Replicates: 10
-  |                                                                              |                                                                      |   0%  |                                                                              |=======                                                               |  10%  |                                                                              |==============                                                        |  20%  |                                                                              |=====================                                                 |  30%  |                                                                              |============================                                          |  40%  |                                                                              |===================================                                   |  50%  |                                                                              |==========================================                            |  60%  |                                                                              |=================================================                     |  70%  |                                                                              |========================================================              |  80%  |                                                                              |===============================================================       |  90%  |                                                                              |======================================================================| 100%
+Sites: 116 | Seeds: 1 | Requested: 5 | Coord. Uncertain: 19 | BS Replicates: 50
+  |                                                                              |                                                                      |   0%  |                                                                              |=                                                                     |   2%  |                                                                              |===                                                                   |   4%  |                                                                              |====                                                                  |   6%  |                                                                              |======                                                                |   8%  |                                                                              |=======                                                               |  10%  |                                                                              |========                                                              |  12%  |                                                                              |==========                                                            |  14%  |                                                                              |===========                                                           |  16%  |                                                                              |=============                                                         |  18%  |                                                                              |==============                                                        |  20%  |                                                                              |===============                                                       |  22%  |                                                                              |=================                                                     |  24%  |                                                                              |==================                                                    |  26%  |                                                                              |====================                                                  |  28%  |                                                                              |=====================                                                 |  30%  |                                                                              |======================                                                |  32%  |                                                                              |========================                                              |  34%  |                                                                              |=========================                                             |  36%  |                                                                              |===========================                                           |  38%  |                                                                              |============================                                          |  40%  |                                                                              |=============================                                         |  42%  |                                                                              |===============================                                       |  44%  |                                                                              |================================                                      |  46%  |                                                                              |==================================                                    |  48%  |                                                                              |===================================                                   |  50%  |                                                                              |====================================                                  |  52%  |                                                                              |======================================                                |  54%  |                                                                              |=======================================                               |  56%  |                                                                              |=========================================                             |  58%  |                                                                              |==========================================                            |  60%  |                                                                              |===========================================                           |  62%  |                                                                              |=============================================                         |  64%  |                                                                              |==============================================                        |  66%  |                                                                              |================================================                      |  68%  |                                                                              |=================================================                     |  70%  |                                                                              |==================================================                    |  72%  |                                                                              |====================================================                  |  74%  |                                                                              |=====================================================                 |  76%  |                                                                              |=======================================================               |  78%  |                                                                              |========================================================              |  80%  |                                                                              |=========================================================             |  82%  |                                                                              |===========================================================           |  84%  |                                                                              |============================================================          |  86%  |                                                                              |==============================================================        |  88%  |                                                                              |===============================================================       |  90%  |                                                                              |================================================================      |  92%  |                                                                              |==================================================================    |  94%  |                                                                              |===================================================================   |  96%  |                                                                              |===================================================================== |  98%  |                                                                              |======================================================================| 100%
 ```
 
 The function runs quickly with a few bootstrap or site samples, but it
@@ -174,9 +174,9 @@ knitr::kable(st)
 
 |            |      x |
 |:-----------|-------:|
-| user.self  | 16.746 |
-| sys.self   |  0.032 |
-| elapsed    | 16.779 |
+| user.self  | 64.427 |
+| sys.self   |  0.035 |
+| elapsed    | 64.472 |
 | user.child |  0.000 |
 | sys.child  |  0.000 |
 
@@ -188,25 +188,25 @@ Five objects are returned by the function.
 str(geo_res)
 List of 5
  $ input_data     :'data.frame':    116 obs. of  10 variables:
-  ..$ site_id          : int [1:116] 47 21 5 83 100 6 106 19 95 86 ...
+  ..$ site_id          : int [1:116] 47 5 95 19 106 21 100 6 86 101 ...
   ..$ required         : logi [1:116] TRUE FALSE FALSE FALSE FALSE FALSE ...
-  ..$ coord_uncertainty: num [1:116] 0 0 0 37284 13617 ...
-  ..$ lon              : num [1:116] -74.3 -55.1 -63.9 -79.8 -74.1 ...
-  ..$ lat              : num [1:116] 4.58 -2.83 -17.4 9.17 -2.37 ...
+  ..$ coord_uncertainty: num [1:116] 0 0 0 0 0 ...
+  ..$ lon              : num [1:116] -74.3 -63.9 -79.8 -55 -74.2 ...
+  ..$ lat              : num [1:116] 4.58 -17.4 9.15 -2.75 -4.7 ...
   ..$ certain          : logi [1:116] FALSE FALSE FALSE FALSE FALSE FALSE ...
-  ..$ cooccur_strength : num [1:116] 40 28 24 20 20 16 16 12 12 8 ...
+  ..$ cooccur_strength : num [1:116] 200 132 124 92 92 84 76 52 36 28 ...
   ..$ is_seed          : logi [1:116] TRUE FALSE FALSE FALSE FALSE FALSE ...
-  ..$ selected         : logi [1:116] TRUE TRUE FALSE TRUE FALSE TRUE ...
-  ..$ sample_rank      : int [1:116] 1 2 3 4 4 5 5 6 6 7 ...
- $ selected_sites : int [1:5] 6 21 47 83 106
- $ stability_score: num 0.2
+  ..$ selected         : logi [1:116] TRUE TRUE TRUE TRUE FALSE FALSE ...
+  ..$ sample_rank      : int [1:116] 1 2 3 4 4 5 6 7 8 9 ...
+ $ selected_sites : int [1:5] 5 19 47 95 100
+ $ stability_score: num 0.1
  $ stability      :'data.frame':    116 obs. of  3 variables:
-  ..$ site_id         : int [1:116] 47 21 5 83 100 6 106 19 95 86 ...
-  ..$ cooccur_strength: num [1:116] 40 28 24 20 20 16 16 12 12 8 ...
+  ..$ site_id         : int [1:116] 47 5 95 19 106 21 100 6 86 101 ...
+  ..$ cooccur_strength: num [1:116] 200 132 124 92 92 84 76 52 36 28 ...
   ..$ is_seed         : logi [1:116] TRUE FALSE FALSE FALSE FALSE FALSE ...
  $ settings       :'data.frame':    1 obs. of  4 variables:
   ..$ n_sites     : num 5
-  ..$ n_bootstrap : num 10
+  ..$ n_bootstrap : num 50
   ..$ dropout_prob: num 0.1
   ..$ n_uncertain : int 19
 ```
@@ -221,7 +221,7 @@ knitr::kable(head(geo_res$stability_score))
 
 |   x |
 |----:|
-| 0.2 |
+| 0.1 |
 
 The stability data frame records how many times each site is selected
 during all bootstrap runs.
@@ -233,12 +233,12 @@ knitr::kable(head(geo_res$stability))
 
 |     | site_id | cooccur_strength | is_seed |
 |:----|--------:|-----------------:|:--------|
-| 47  |      47 |               40 | TRUE    |
-| 21  |      21 |               28 | FALSE   |
-| 5   |       5 |               24 | FALSE   |
-| 83  |      83 |               20 | FALSE   |
-| 100 |     100 |               20 | FALSE   |
-| 6   |       6 |               16 | FALSE   |
+| 47  |      47 |              200 | TRUE    |
+| 5   |       5 |              132 | FALSE   |
+| 95  |      95 |              124 | FALSE   |
+| 19  |      19 |               92 | FALSE   |
+| 106 |     106 |               92 | FALSE   |
+| 21  |      21 |               84 | FALSE   |
 
 Many users may find that combining their input data with a few columns
 is all they need to continue after the results.
@@ -250,12 +250,12 @@ knitr::kable(head(geo_res$input_data))
 
 |  | site_id | required | coord_uncertainty | lon | lat | certain | cooccur_strength | is_seed | selected | sample_rank |
 |:---|---:|:---|---:|---:|---:|:---|---:|:---|:---|---:|
-| 47 | 47 | TRUE | 0.00 | -74.3000 | 4.5833 | FALSE | 40 | TRUE | TRUE | 1 |
-| 21 | 21 | FALSE | 0.00 | -55.1333 | -2.8333 | FALSE | 28 | FALSE | TRUE | 2 |
-| 5 | 5 | FALSE | 0.00 | -63.8500 | -17.4000 | FALSE | 24 | FALSE | FALSE | 3 |
-| 83 | 83 | FALSE | 37283.66 | -79.8167 | 9.1667 | FALSE | 20 | FALSE | TRUE | 4 |
-| 100 | 100 | FALSE | 13616.63 | -74.0833 | -2.3667 | FALSE | 20 | FALSE | FALSE | 4 |
-| 6 | 6 | FALSE | 0.00 | -64.4167 | -16.0000 | FALSE | 16 | FALSE | TRUE | 5 |
+| 47 | 47 | TRUE | 0 | -74.3000 | 4.5833 | FALSE | 200 | TRUE | TRUE | 1 |
+| 5 | 5 | FALSE | 0 | -63.8500 | -17.4000 | FALSE | 132 | FALSE | TRUE | 2 |
+| 95 | 95 | FALSE | 0 | -79.8500 | 9.1500 | FALSE | 124 | FALSE | TRUE | 3 |
+| 19 | 19 | FALSE | 0 | -54.9833 | -2.7500 | FALSE | 92 | FALSE | TRUE | 4 |
+| 106 | 106 | FALSE | 0 | -74.2167 | -4.7000 | FALSE | 92 | FALSE | FALSE | 4 |
+| 21 | 21 | FALSE | 0 | -55.1333 | -2.8333 | FALSE | 84 | FALSE | FALSE | 5 |
 
 Run parameters are saved in the settings element.
 
@@ -266,7 +266,7 @@ knitr::kable(head(geo_res$settings))
 
 | n_sites | n_bootstrap | dropout_prob | n_uncertain |
 |--------:|------------:|-------------:|------------:|
-|       5 |          10 |          0.1 |          19 |
+|       5 |          50 |          0.1 |          19 |
 
 ### visualise the selection results
 
@@ -329,7 +329,7 @@ species distribution for this purpose. However, for the sake of the
 example, we will feed in the full stack of environmental variables
 available from the dismo package.
 
-### extract prep environmental distances
+### extract and prep environmental distances
 
 First, to facilitate environmental distance calculations, we read in the
 required raster layers.
@@ -355,7 +355,7 @@ pts <- pts[, names(pts)!='biome' ] # remove categorical variable for distance ca
 
 pca_results <- stats::prcomp(pts, scale = TRUE)
 round(pca_results$sdev^2 / sum(pca_results$sdev^2), 2) # variance explained
-[1] 0.58 0.23 0.11 0.05 0.02 0.00 0.00 0.00
+[1] 0.55 0.28 0.12 0.04 0.02 0.00 0.00 0.00
 pca_raster <- terra::predict(predictors, pca_results)
 ```
 
@@ -412,24 +412,22 @@ test_data <- list(
 
 st <- system.time( 
   {
-    env_res <- KMedoidsBasedSample(  ## reduce some parameters for shorter run time.
+    env_res <- KMedoidsBasedSample( 
       input_data = test_data,
       n = 5,
-      n_bootstrap = 10,
+      n_bootstrap = 50,
       dropout_prob = 0.1,
       n_local_search_iter = 50,
-      n_restarts = 2
+      n_restarts = 2,
+      distance_type = 'environmental'
     )
   }
 )
-Sites: 116 | Seeds: 1 | Requested: 5 | Coord. Uncertain: 19 | BS Replicates: 10
-  |                                                                              |                                                                      |   0%  |                                                                              |=======                                                               |  10%  |                                                                              |==============                                                        |  20%  |                                                                              |=====================                                                 |  30%  |                                                                              |============================                                          |  40%  |                                                                              |===================================                                   |  50%  |                                                                              |==========================================                            |  60%  |                                                                              |=================================================                     |  70%  |                                                                              |========================================================              |  80%  |                                                                              |===============================================================       |  90%  |                                                                              |======================================================================| 100%
+Sites: 116 | Seeds: 1 | Requested: 5 | Coord. Uncertain: 19 | BS Replicates: 50
+  |                                                                              |                                                                      |   0%  |                                                                              |=                                                                     |   2%  |                                                                              |===                                                                   |   4%  |                                                                              |====                                                                  |   6%  |                                                                              |======                                                                |   8%  |                                                                              |=======                                                               |  10%  |                                                                              |========                                                              |  12%  |                                                                              |==========                                                            |  14%  |                                                                              |===========                                                           |  16%  |                                                                              |=============                                                         |  18%  |                                                                              |==============                                                        |  20%  |                                                                              |===============                                                       |  22%  |                                                                              |=================                                                     |  24%  |                                                                              |==================                                                    |  26%  |                                                                              |====================                                                  |  28%  |                                                                              |=====================                                                 |  30%  |                                                                              |======================                                                |  32%  |                                                                              |========================                                              |  34%  |                                                                              |=========================                                             |  36%  |                                                                              |===========================                                           |  38%  |                                                                              |============================                                          |  40%  |                                                                              |=============================                                         |  42%  |                                                                              |===============================                                       |  44%  |                                                                              |================================                                      |  46%  |                                                                              |==================================                                    |  48%  |                                                                              |===================================                                   |  50%  |                                                                              |====================================                                  |  52%  |                                                                              |======================================                                |  54%  |                                                                              |=======================================                               |  56%  |                                                                              |=========================================                             |  58%  |                                                                              |==========================================                            |  60%  |                                                                              |===========================================                           |  62%  |                                                                              |=============================================                         |  64%  |                                                                              |==============================================                        |  66%  |                                                                              |================================================                      |  68%  |                                                                              |=================================================                     |  70%  |                                                                              |==================================================                    |  72%  |                                                                              |====================================================                  |  74%  |                                                                              |=====================================================                 |  76%  |                                                                              |=======================================================               |  78%  |                                                                              |========================================================              |  80%  |                                                                              |=========================================================             |  82%  |                                                                              |===========================================================           |  84%  |                                                                              |============================================================          |  86%  |                                                                              |==============================================================        |  88%  |                                                                              |===============================================================       |  90%  |                                                                              |================================================================      |  92%  |                                                                              |==================================================================    |  94%  |                                                                              |===================================================================   |  96%  |                                                                              |===================================================================== |  98%  |                                                                              |======================================================================| 100%
 
 rm(dist_mat, env_dist_mat)
 ```
-
-This run takes longer than the runs with only the geographic distance
-matrix.
 
 ``` r
 
@@ -438,30 +436,34 @@ knitr::kable(st)
 
 |            |      x |
 |:-----------|-------:|
-| user.self  | 21.161 |
-| sys.self   |  0.008 |
-| elapsed    | 21.175 |
+| user.self  | 55.221 |
+| sys.self   |  0.005 |
+| elapsed    | 55.229 |
 | user.child |  0.000 |
 | sys.child  |  0.000 |
-
-The environmental distance run takes about 10 seconds longer.
 
 ``` r
 
 knitr::kable(head(env_res$stability_score))
 ```
 
-|   x |
-|----:|
-| 0.2 |
+|    x |
+|-----:|
+| 0.22 |
 
-The overall stability score is similar to that of the geographic score.
-When you view the plots, you will see that a handful of sites in close
-proximity to the selected sites would have served as nearly equivalent
-substitutes. A few areas have dropped out of priority sampling based on
-this method, but in general, the results are pretty similar - the
-relationship between geographic and environmental distance is somewhat
-strong in this landscape.
+The stability score is higher than that of the geographic run, but low
+in both. It only counts runs which return exactly the same set of sites,
+so swapping a single site for a close alternative lowers it; the
+co-occurrence strength of individual sites is often more informative.
+The selected sites differ considerably from the geographic run; only the
+required site is shared. The sites in Bolivia, Panama, Peru, and Brazil
+are no longer selected, and are replaced by sites in western Colombia,
+coastal Ecuador, and southern Venezuela. In this landscape, geographic
+and environmental distances between sites are essentially uncorrelated,
+so nearby sites can occupy quite different environments, and distant
+sites similar ones. The choice of distance matrix therefore matters, and
+should reflect which type of variation the collection is meant to
+capture.
 
 ``` r
 
