@@ -1442,20 +1442,24 @@ test_that("cluster_novel=TRUE merges known and novel clusters via cover()", {
 
   n <- terra::ncell(fp[[1]])
 
-  # Novel cluster raster (will be offset by max existing ID = 3)
+  # Novel clusters as returned by a KNN: categorical, labelled from max ID + 1
   nr <- fp[[1]]
-  terra::values(nr) <- rep(1L, n)   # stub novel cluster ID 1 → becomes 4 after offset
+  terra::values(nr) <- rep(1:2, each = n / 2)
+  levels(nr) <- data.frame(value = 1:2, class = c("4", "5"))
 
   result <- run_with_mocks(
     esdm, cc, fp, cp,
     mess_vals = rep(-5, n),
     knn_cluster_vals = rep(1L, n),
     cluster_novel = TRUE,
-    novel_cluster_result = list(clusters_raster = nr)
+    novel_cluster_result = list(clusters_raster = nr),
+    thresholds = list(sensitivity = 0)   # everything is suitable habitat
   )
 
   # clusters_raster is a SpatRaster
   expect_s4_class(result$clusters_raster, "SpatRaster")
+  # labels are kept: neither merged into clusters 1-2, nor offset twice
+  expect_setequal(result$clusters_sf$ID, c(4, 5))
 })
 
 # ═════════════════════════════════════════════════════════════════════════════
@@ -1698,4 +1702,62 @@ test_that("only model coefficient variables are used for SDM prediction", {
   expect_no_error(
     run_with_mocks(esdm, cc, fp, cp, cluster_novel = FALSE)
   )
+})
+
+# ═════════════════════════════════════════════════════════════════════════════
+# Novel cluster IDs and sampling
+# ═════════════════════════════════════════════════════════════════════════════
+
+test_that("cluster_labels_to_int converts by label, not position", {
+  r <- terra::rast(nrows = 1, ncols = 4, vals = c(1, 2, 3, NA))
+  names(r) <- "class"
+  f <- r
+  levels(f) <- data.frame(value = 1:3, class = c("21", "22", "30"))
+  names(f) <- "class"
+
+  out <- cluster_labels_to_int(f)
+  expect_equal(terra::values(out, mat = FALSE), c(21, 22, 30, NA))
+  expect_false(terra::is.factor(out))
+  expect_equal(names(out), "class")
+  expect_equal(terra::values(cluster_labels_to_int(r), mat = FALSE), c(1, 2, 3, NA))
+})
+
+test_that("sample_mask_cells returns the requested number from a sparse mask", {
+  m <- terra::rast(nrows = 500, ncols = 500, vals = NA_real_)
+  keep <- 1001:1100
+  m[keep] <- 1
+
+  s <- sample_mask_cells(m, 50)
+  expect_length(unique(s), 50)
+  expect_true(all(s %in% keep))
+  expect_setequal(sample_mask_cells(m, 500), keep)
+})
+
+test_that("cluster_novel_areas finds several clusters in a small novel area", {
+  skip_if_not_installed("NbClust")
+  skip_if_not_installed("caret")
+  set.seed(11)
+
+  # 100 novel cells of 90,000, in two distinct climates
+  n <- 300 * 300
+  a <- 5001:5050
+  b <- 60001:60050
+  mask <- terra::rast(nrows = 300, ncols = 300, vals = NA_real_)
+  mask[c(a, b)] <- 1
+  v1 <- rnorm(n); v2 <- rnorm(n)
+  v1[b] <- v1[b] + 50
+  v2[b] <- v2[b] + 50
+  preds <- c(terra::setValues(mask, v1), terra::setValues(mask, v2))
+  names(preds) <- c("var1", "var2")
+
+  res <- suppressWarnings(cluster_novel_areas(
+    preds, mask, n_novel_pts = 80, next_cluster_id = 21,
+    nbclust_args = list(max.nc = 4, index = "silhouette")
+  ))
+  ids <- terra::values(cluster_labels_to_int(res$clusters_raster), mat = FALSE)
+
+  expect_setequal(unique(ids[c(a, b)]), c(21, 22))
+  expect_length(unique(ids[a]), 1)
+  expect_length(unique(ids[b]), 1)
+  expect_true(all(is.na(ids[-c(a, b)])))
 })

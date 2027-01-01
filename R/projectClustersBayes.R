@@ -246,8 +246,8 @@ projectClustersBayes <- function(
     # max(Geometry$ID) + 1 in the cluster_novel_areas call above) - do NOT
     # add the offset again here, matching the enet path in projectClusters.
     novel_clusters <- novel_result$clusters_raster
-    known_numeric  <- terra::as.int(known_clusters)
-    novel_numeric  <- terra::as.int(novel_clusters)
+    known_numeric  <- cluster_labels_to_int(known_clusters)
+    novel_numeric  <- cluster_labels_to_int(novel_clusters)
     final_clusters <- terra::cover(known_numeric, novel_numeric)
 
     # --- 7. Relationship analysis ----------------------------------------------
@@ -415,12 +415,9 @@ project_future_draws <- function(
     ))
   }
 
-  sample_pts <- terra::spatSample(
-    suitable_mask,
-    size      = n_sample,
-    method    = "random",
-    as.points = TRUE,
-    na.rm     = TRUE
+  sample_pts <- terra::vect(
+    terra::xyFromCell(suitable_mask, sample_mask_cells(suitable_mask, n_sample)),
+    crs = terra::crs(suitable_mask)
   )
 
   # Extract already-RescaleRasters_bayes-scaled values - same space as KNN training
