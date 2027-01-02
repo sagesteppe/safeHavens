@@ -40,6 +40,9 @@
 #' @param cluster_novel Logical, default `TRUE`. If `TRUE` and novel cells
 #'   exist, cluster them independently with NbClust + KNN. If `FALSE` novel
 #'   cells are left as `NA`.
+#'   At least two novel clusters are returned whenever 10 or more novel cells
+#'   can be sampled, even if their climate is uniform; with fewer, all novel
+#'   cells form a single cluster.
 #' @param n_novel_pts Numeric, default `500`. Number of points to sample from
 #'   novel areas for independent clustering.
 #' @param n_sample_per_cluster Number of points to sample from each cluster
@@ -57,7 +60,7 @@
 #'   KNN. Default `500`.
 #' @param nbclust_args Named list of arguments forwarded to
 #'   `NbClust::NbClust`. Sensible defaults are set internally (`min.nc = 2`,
-#'   `max.nc = 10`, `method = "ward.D2"`, `index = "all"`).
+#'   `max.nc = 20`, `method = "ward.D2"`, `index = "all"`).
 #' @param thresh_metric Character. Default `"sensitivity"`. The
 #'   `dismo::threshold` metric used to cut the future SDM into a binary
 #'   surface.

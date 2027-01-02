@@ -346,6 +346,39 @@ test_that("analyze_cluster_relationships can handle isolated novel clusters", {
   }
 })
 
+test_that("novel clusters closest to each other still match an existing cluster", {
+  skip_if_not_installed("cluster")
+
+  set.seed(42)
+
+  # Existing 1 and 2 at 0 and 10; novel 3 and 4 at 20 and 21, so each novel
+  # cluster's silhouette neighbour is the other novel cluster.
+  clusters_rast <- rast(ncols = 20, nrows = 20, crs = "EPSG:4326")
+  ids <- rep(1:4, each = 100)
+  values(clusters_rast) <- ids
+  names(clusters_rast) <- "class"
+
+  r1 <- rast(clusters_rast)
+  values(r1) <- c(0, 10, 20, 21)[ids] + rnorm(400, sd = 0.1)
+  # Cells without predictor data must not shift the cluster labels
+  r1[c(1:20, 210:220)] <- NA
+  r2 <- rast(clusters_rast)
+  values(r2) <- rnorm(400, sd = 0.1)
+  future_rescaled <- c(r1, r2)
+  names(future_rescaled) <- c("var1", "var2")
+
+  result <- analyze_cluster_relationships(
+    clusters_raster = clusters_rast,
+    future_rescaled = future_rescaled,
+    existing_ids = c(1, 2),
+    novel_ids = c(3, 4),
+    n_sample_per_cluster = 80
+  )
+
+  expect_equal(result$novel_cluster_id, c(3, 4))
+  expect_equal(result$nearest_existing_id, c(2L, 2L))
+})
+
 test_that("analyze_cluster_relationships handles insufficient data gracefully", {
   skip_if_not_installed("cluster")
   
