@@ -21,13 +21,16 @@
 #' @param planar_proj EPSG code or proj4 string for a planar projection in metres (same as used in the current analysis).
 #' @param coord_wt Numeric, default `0.001`. Coordinate weighting passed to `add_weighted_coordinates`.
 #' @param mess_threshold MESS values below this are treated as novel climate. Default `0`.
-#' @param cluster_novel Boolean, defualt `TRUE`. If `TRUE` and novel cells exist, cluster them independently with NbClust.
+#' @param cluster_novel Boolean, default `TRUE`. If `TRUE` and novel cells exist, cluster them independently with NbClust.
 #'  If `FALSE` novel cells are left as `NA`.
+#'   At least two novel clusters are returned whenever 10 or more novel cells
+#'   can be sampled, even if their climate is uniform; with fewer, all novel
+#'   cells form a single cluster.
 #' @param n_novel_pts Numeric, default 500. Number of points to sample from novel areas for clustering.
 #' @param n_sample_per_cluster Number of points to sample from each cluster
 #'   (existing *and* novel) for the relationship tree.  Default `50`.
 #' @param nbclust_args Named list of arguments forwarded to `NbClust::NbClust`.
-#' Sensible defaults are set internally (`min.nc = 2`, `max.nc = 10`, `method = "ward.D2"`, `index = "all"`).
+#' Sensible defaults are set internally (`min.nc = 2`, `max.nc = 20`, `method = "ward.D2"`, `index = "all"`).
 #' @param thresh_metric Character. Default 'sensitivity', dismo::threshold to use for cutting the future sdm into a binary surface.
 #'
 #' @returns A named list:
@@ -160,9 +163,9 @@ projectClusters <- function(
 
     # Overlay novel clusters (they should be in different areas due to masks)
     # Use terra::cover to fill NAs in known_clusters with novel values
-    known_numeric <- terra::as.int(known_clusters)
-    novel_numeric <- terra::as.int(novel_clusters)
-    novel_numeric <- novel_numeric + max(current_clusters$Geometry$ID)
+    # novel_clusters already carries offset IDs (see next_cluster_id above).
+    known_numeric <- cluster_labels_to_int(known_clusters)
+    novel_numeric <- cluster_labels_to_int(novel_clusters)
     final_clusters <- terra::cover(known_numeric, novel_numeric)
 
     # ---- 7. Relationship analysis ----
@@ -313,6 +316,47 @@ rescaleFuture <- function(
 
 # ------------------------------------------------------------------------------
 
+#' Convert a raster of cluster labels to integer cluster IDs
+#'
+#' KNN predictions are categorical rasters. `terra::as.int` returns the position
+#' of each category (1, 2, 3), not its label (21, 22, 23), so novel clusters
+#' would take the IDs of existing ones. This converts by label instead.
+#'
+#' @param x SpatRaster of cluster IDs, categorical or numeric.
+#'
+#' @returns Numeric SpatRaster, with the same layer name as `x`.
+#' @keywords internal
+#' @noRd
+cluster_labels_to_int <- function(x) {
+  out <- terra::as.int(x)
+  if (terra::is.factor(x)) {
+    lv <- terra::cats(x)[[1]]
+    out <- terra::classify(
+      out,
+      cbind(lv[[1]], as.integer(as.character(lv[[2]])))
+    )
+  }
+  names(out) <- names(x)
+  out
+}
+
+#' Randomly sample cells from a mask
+#'
+#' `terra::spatSample(na.rm = TRUE)` can return far fewer points than requested
+#' when the mask covers little of the raster. This draws from the masked cells
+#' directly, so `size` cells are returned whenever that many exist.
+#'
+#' @param mask SpatRaster, cells to sample from have a value of 1.
+#' @param size Maximum number of cells to return.
+#'
+#' @returns Vector of cell numbers.
+#' @keywords internal
+#' @noRd
+sample_mask_cells <- function(mask, size) {
+  cells <- which(terra::values(mask, mat = FALSE) == 1)
+  cells[sample.int(length(cells), min(size, length(cells)))]
+}
+
 #' Cluster novel climate areas independently using NbClust
 #'
 #' Only called when MESS identifies novel cells.  Samples from novel space,
@@ -338,18 +382,14 @@ cluster_novel_areas <- function(
 ) {
   message("Clustering novel climate areas...")
 
-  # Sample from novel areas only
-  novel_pts <- terra::spatSample(
-    terra::mask(future_rescaled, novel_mask),
-    size = n_novel_pts,
-    method = "random",
-    na.rm = TRUE,
-    xy = TRUE,
-    as.points = FALSE
-  )
+  # Sample from novel cells only. Oversample, as some cells may be missing
+  # predictor values, then keep the first n_novel_pts complete records.
+  novel_cells <- sample_mask_cells(novel_mask, n_novel_pts * 10)
+  novel_pts <- terra::extract(future_rescaled, novel_cells)
+  novel_pts <- novel_pts[stats::complete.cases(novel_pts), , drop = FALSE]
+  novel_pts <- utils::head(novel_pts, n_novel_pts)
 
-  clust_data <- novel_pts[, !names(novel_pts) %in% c("x", "y")]
-  clust_data <- clust_data[stats::complete.cases(clust_data), ]
+  clust_data <- novel_pts[, !names(novel_pts) %in% c("x", "y"), drop = FALSE]
 
   # Guard: too few points to meaningfully cluster
   if (nrow(clust_data) < 10) {
@@ -403,7 +443,7 @@ cluster_novel_areas <- function(
   cluster_assignments <- stats::cutree(hc, k = optimal_k) + next_cluster_id - 1
 
   # Train KNN on novel clusters to paint the raster
-  train_data <- novel_pts[, !names(novel_pts) %in% c("x", "y")]
+  train_data <- novel_pts[, !names(novel_pts) %in% c("x", "y"), drop = FALSE]
   train_data$ID <- factor(cluster_assignments)
 
   # nocov start
@@ -486,10 +526,11 @@ analyze_cluster_relationships <- function(
     sf::st_as_sf(coords = c('x', 'y'), crs = terra::crs(clusters_raster))
 
   clust_data <- terra::extract(future_rescaled, pts, ID = FALSE)
-  clust_data <- clust_data[stats::complete.cases(clust_data), ]
+  complete <- stats::complete.cases(clust_data)
+  clust_data <- clust_data[complete, , drop = FALSE]
 
   # ---- Distance matrix ----
-  cluster_ids <- as.integer(pts[['class']])
+  cluster_ids <- as.integer(pts[['class']])[complete]
 
   if (length(cluster_ids) < 2 || length(unique(cluster_ids)) < 2) {
     warning("Insufficient data for silhouette analysis")
@@ -514,24 +555,34 @@ analyze_cluster_relationships <- function(
     ))
   }
 
-  # Aggregate: for each novel cluster, most common existing neighbor
+  # Nearest existing cluster for every point, by mean distance to its members.
+  # The silhouette neighbour is not used, as it can be another novel cluster.
+  sampled_existing <- intersect(existing_ids, cluster_ids)
+  if (length(sampled_existing) > 0) {
+    d_mat <- as.matrix(d)
+    mean_dist <- vapply(
+      sampled_existing,
+      function(id) rowMeans(d_mat[, cluster_ids == id, drop = FALSE]),
+      numeric(nrow(d_mat))
+    )
+    nearest_existing <- sampled_existing[max.col(-mean_dist, ties.method = "first")]
+  } else {
+    nearest_existing <- rep(NA_integer_, length(cluster_ids))
+  }
+
+  # Aggregate: for each novel cluster, the most common nearest existing cluster
   data.frame(
     cluster = sil[, "cluster"],
-    neighbor = sil[, "neighbor"],
+    nearest = nearest_existing,
     sil_width = sil[, "sil_width"]
   ) |>
     dplyr::filter(cluster %in% novel_ids) |>
     dplyr::group_by(novel_cluster_id = cluster) |>
     dplyr::summarise(
-      nearest_existing_id = {
-        existing_neighbors <- neighbor[neighbor %in% existing_ids]
-        if (length(existing_neighbors) > 0) {
-          as.integer(names(sort(table(existing_neighbors), decreasing = TRUE)[
-            1
-          ]))
-        } else {
-          NA_integer_
-        }
+      nearest_existing_id = if (all(is.na(nearest))) {
+        NA_integer_
+      } else {
+        as.integer(names(sort(table(nearest), decreasing = TRUE)[1]))
       },
       avg_silhouette_width = mean(sil_width),
       .groups = "drop"

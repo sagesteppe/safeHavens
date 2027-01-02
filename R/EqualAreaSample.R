@@ -56,7 +56,7 @@ EqualAreaSample <- function(
       x = x,
       kmeans_centers = kmeans_centers,
       reps = reps,
-      pts = 100,
+      pts = pts,
       n = n,
       planar_proj = planar_proj
     ),

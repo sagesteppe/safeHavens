@@ -50,7 +50,10 @@ Default \code{0}.}
 
 \item{cluster_novel}{Logical, default \code{TRUE}. If \code{TRUE} and novel cells
 exist, cluster them independently with NbClust + KNN. If \code{FALSE} novel
-cells are left as \code{NA}.}
+cells are left as \code{NA}.
+At least two novel clusters are returned whenever 10 or more novel cells
+can be sampled, even if their climate is uniform; with fewer, all novel
+cells form a single cluster.}
 
 \item{n_novel_pts}{Numeric, default \code{500}. Number of points to sample from
 novel areas for independent clustering.}
@@ -73,7 +76,7 @@ KNN. Default \code{500}.}
 
 \item{nbclust_args}{Named list of arguments forwarded to
 \code{NbClust::NbClust}. Sensible defaults are set internally (\code{min.nc = 2},
-\code{max.nc = 10}, \code{method = "ward.D2"}, \code{index = "all"}).}
+\code{max.nc = 20}, \code{method = "ward.D2"}, \code{index = "all"}).}
 
 \item{thresh_metric}{Character. Default \code{"sensitivity"}. The
 \code{dismo::threshold} metric used to cut the future SDM into a binary

@@ -669,6 +669,50 @@ test_that("Geometry has an ID column with integer-compatible values", {
                 is.numeric(result$Geometry$ID))
 })
 
+test_that("novel clusters are not merged into existing clusters", {
+  skip_on_cran()
+  skip_if_not_installed("brms")
+  skip_if_not_installed("cmdstanr")
+
+  f <- make_pcb_fixture()
+
+  # Two separate novel climates in the southern half of the domain
+  future <- f$predictors
+  xy <- terra::xyFromCell(future, seq_len(terra::ncell(future)))
+  v  <- terra::values(future)
+  sw <- xy[, 1] <  -115 & xy[, 2] < 35
+  se <- xy[, 1] >= -115 & xy[, 2] < 35
+  v[sw, "bio1"] <- v[sw, "bio1"] + 200
+  v[se, "bio2"] <- v[se, "bio2"] + 60
+  terra::values(future) <- v
+
+  # Treat everything as suitable, so that novel cells are clustered
+  thresholds <- f$threshold_rasts
+  thresholds$Threshold$sensitivity <- 0
+
+  result <- suppressWarnings(projectClustersBayes(
+    bSDM_object        = f$bsdm,
+    posterior_clusters = f$pc,
+    future_predictors  = future,
+    current_predictors = f$predictors,
+    threshold_rasts    = thresholds,
+    planar_proj        = "EPSG:3857",
+    cluster_novel      = TRUE,
+    n_future_draws     = 5L,
+    n_future_pts       = 100L,
+    nbclust_args       = list(max.nc = 4, index = "silhouette")
+  ))
+
+  max_id <- max(f$pc$Geometry$ID)
+  novel  <- !is.na(terra::values(result$novel_mask, mat = FALSE))
+  ids    <- terra::values(result$clusters_raster, mat = FALSE)
+
+  expect_true(all(ids[novel] > max_id))
+  expect_true(all(ids[!novel] <= max_id, na.rm = TRUE))
+  expect_gte(length(unique(ids[novel])), 2L)
+  expect_setequal(result$novel_similarity$novel_cluster_id, unique(ids[novel]))
+})
+
 # =============================================================================
 # 9. Panmixia guard — NULL KNN_Cluster triggers informative stop()
 # =============================================================================

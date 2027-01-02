@@ -169,13 +169,30 @@ vignette_title <- function(name) {
   gsub('^title: *"|" *$', "", grep("^title:", lines, value = TRUE)[1])
 }
 
+# bold a word in the colour of its distance group
+group_word <- function(text, word, class) {
+  sub(
+    word,
+    sprintf('<span style="color:%s;font-weight:bold;">%s</span>', pal[[class]], word),
+    text, fixed = TRUE
+  )
+}
+
+# KMedoids accepts either distance, so its usage text points to both groups.
+# Done here, not in `tab`, to keep html out of the length check and the README.
+usage_html <- tab$usage
+kmed <- tab$fn == "KMedoidsBasedSample"
+usage_html[kmed] <- usage_html[kmed] |>
+  group_word("geographic", "geo") |>
+  group_word("environmental", "env")
+
 cells <- tibble::tibble(
   distance = tab$distance,
   fn = fn_link(tab$fn, paste0(
     "color:", text_on(fn_colour(tab$fn)),
     ";font-family:monospace;font-weight:bold;text-decoration:none;"
   )),
-  usage = tab$usage,
+  usage = usage_html,
   related = mapply(chips, tab$required, tab$optional),
   vignette = sprintf(
     '<a href="%s/articles/%s.html">%s</a>',
@@ -193,23 +210,31 @@ key <- function(label, style) {
   )
 }
 
+# gt has no rotation option; this css makes the text read from bottom to top
+vertical <- paste(
+  "writing-mode: vertical-rl; transform: rotate(180deg);",
+  "text-align: center; vertical-align: middle; white-space: nowrap;"
+)
+
 functions_table <- gt(cells, groupname_col = "distance", row_group_as_column = TRUE) |>
-  tab_stubhead(label = "Distance") |>
+  tab_stubhead(label = "Dist.") |>
   cols_label(
     fn = "Function", usage = "Usage",
     related = "Related functions", vignette = "Vignette"
   ) |>
-  fmt_passthrough(columns = c(fn, related, vignette), escape = FALSE) |>
+  fmt_passthrough(columns = c(fn, usage, related, vignette), escape = FALSE) |>
   tab_source_note(html(paste(
     key("filled", "filled"), "also needed to complete the step, in the order shown.",
-    key("dashed", "dashed"), "optional follow-up. Colours match the package flow chart."
+    key("dashed", "dashed"), "optional follow-up."
   ))) |>
   tab_style(cell_text(weight = "bold"), cells_column_labels()) |>
   tab_style(cell_text(weight = "bold"), cells_stubhead()) |>
   tab_style(cell_text(weight = "bold", v_align = "middle"), cells_row_groups()) |>
+  tab_style(vertical, cells_row_groups()) |>
+  tab_style(vertical, cells_stubhead()) |>
   tab_style(cell_text(v_align = "middle"), cells_body()) |>
   cols_width(
-    distance ~ px(135), fn ~ px(210), usage ~ px(400), related ~ px(310), vignette ~ px(150)
+    distance ~ px(45), fn ~ px(190), usage ~ px(400), related ~ px(310), vignette ~ px(100)
   ) |>
   tab_options(table.font.size = px(14), data_row.padding = px(8))
 
@@ -258,7 +283,10 @@ md_rows <- sprintf(
 # functions_table_fragment.html is included by vignettes/articles/FunctionOverview.Rmd
 # functions_table.md is included by README.Rmd
 gtsave(functions_table, file.path(out_dir, "functions_table.html"))
-gtsave(functions_table, file.path(out_dir, "functions_table.png"), vwidth = 1300, zoom = 2)
+# links do nothing in the png, so show the vignette titles as ordinary text
+functions_table |>
+  opt_css('a[href*="/articles/"] { color: inherit !important; text-decoration: none !important; }') |>
+  gtsave(file.path(out_dir, "functions_table.png"), vwidth = 1300, zoom = 2)
 writeLines(
   as_raw_html(functions_table, inline_css = TRUE),
   file.path(out_dir, "functions_table_fragment.html")

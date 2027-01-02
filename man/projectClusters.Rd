@@ -36,8 +36,11 @@ Layer names must match those retained in \code{current_model}.}
 
 \item{mess_threshold}{MESS values below this are treated as novel climate. Default \code{0}.}
 
-\item{cluster_novel}{Boolean, defualt \code{TRUE}. If \code{TRUE} and novel cells exist, cluster them independently with NbClust.
-If \code{FALSE} novel cells are left as \code{NA}.}
+\item{cluster_novel}{Boolean, default \code{TRUE}. If \code{TRUE} and novel cells exist, cluster them independently with NbClust.
+If \code{FALSE} novel cells are left as \code{NA}.
+At least two novel clusters are returned whenever 10 or more novel cells
+can be sampled, even if their climate is uniform; with fewer, all novel
+cells form a single cluster.}
 
 \item{n_novel_pts}{Numeric, default 500. Number of points to sample from novel areas for clustering.}
 
@@ -45,7 +48,7 @@ If \code{FALSE} novel cells are left as \code{NA}.}
 (existing \emph{and} novel) for the relationship tree.  Default \code{50}.}
 
 \item{nbclust_args}{Named list of arguments forwarded to \code{NbClust::NbClust}.
-Sensible defaults are set internally (\code{min.nc = 2}, \code{max.nc = 10}, \code{method = "ward.D2"}, \code{index = "all"}).}
+Sensible defaults are set internally (\code{min.nc = 2}, \code{max.nc = 20}, \code{method = "ward.D2"}, \code{index = "all"}).}
 
 \item{thresh_metric}{Character. Default 'sensitivity', dismo::threshold to use for cutting the future sdm into a binary surface.}
 
